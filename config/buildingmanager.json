@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-19T00:00:00Z",
+  "update": {
+    "minVersion": "1.0",
+    "latestVersion": "1.0",
+    "forceTitle": "Güncelleme gerekli",
+    "forceMessage": "Building Manager'ın yeni sürümü çıktı. Oynamaya devam etmek için lütfen güncelle. İlerlemen korunur.",
+    "softMessage": "Yeni sürüm hazır! Yenilikleri görmek için App Store'dan güncelleyebilirsin.",
+    "appStoreUrl": "https://apps.apple.com/app/id6847835728"
+  },
+  "economy": {
+    "incomeMul": 1,
+    "costMul": 1,
+    "xpMul": 1,
+    "buildTimeMul": 1,
+    "levelCoinsMul": 1,
+    "startCoins": 2000,
+    "startGems": 25,
+    "levelGemsEarly": 3,
+    "levelGemsLate": 2
+  },
+  "gemPrices": {
+    "speedupMul": 1,
+    "hireBuilder2h": 5,
+    "goldPack1": 25,
+    "goldPack2": 50,
+    "goldPack3": 100,
+    "boostX2": 30,
+    "boostX5": 50
+  },
+  "ads": {
+    "interstitialEnabled": true,
+    "firstAdLevel": 4,
+    "firstAdMinutes": 3,
+    "minGapMinutes": 5,
+    "afterRewardedMinutes": 5,
+    "maxPerHour": 4,
+    "everyBuilds": 4
+  },
+  "announcement": {
+    "enabled": false,
+    "id": "",
+    "title": "",
+    "text": ""
+  }
+}

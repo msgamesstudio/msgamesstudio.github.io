@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Yönetim paneli · MS Games Studio</title>
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+ body{background:#eef4fa}
+ .panel{padding:36px 0 120px}
+ .login{max-width:520px;background:#fff;border-radius:16px;padding:30px;border:2px solid #d7e3ef}
+ label.f{display:block;font-weight:800;margin:14px 0 6px}
+ input[type=text],input[type=password],input[type=number],textarea{width:100%;padding:11px 12px;border:2px solid #cfdbe7;border-radius:10px;font:inherit;background:#fff}
+ textarea{min-height:84px;resize:vertical}
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+ fieldset{border:0;background:#fff;border-radius:16px;padding:22px 24px 26px;margin:0 0 22px;border:2px solid #d7e3ef}
+ legend{font-family:var(--f-display);font-weight:800;font-size:1.35rem;padding:0;float:left;width:100%;margin-bottom:4px}
+ fieldset>p.muted{clear:both;margin-bottom:6px}
+ fieldset.warn{border-color:#f2b8ad;background:#fff7f5}
+ .fld{display:flex;flex-direction:column}
+ .fld .row{display:flex;gap:8px;align-items:center}
+ .fld .row input{flex:1}
+ .fld small{color:var(--ink2);font-size:.88rem;line-height:1.4;margin-top:5px}
+ .fld.changed input,.fld.changed textarea{border-color:#e2553f;background:#fff4f1}
+ .reset{border:0;background:none;color:var(--brick-d);font-weight:800;cursor:pointer;font-size:.85rem;padding:4px}
+ .chk{display:flex;gap:10px;align-items:center;font-weight:800;margin-top:6px}
+ .chk input{width:22px;height:22px}
+ .bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:14px 0;z-index:6}
+ .bar .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+ .msg{padding:12px 16px;border-radius:10px;font-weight:700;margin:14px 0}
+ .msg.ok{background:#d9f5dc;color:#1f6b2a}.msg.err{background:#ffe1dc;color:#8a2416}.msg.info{background:#e3efff;color:#1d3f73}
+ .hidden{display:none!important}
+ .topline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+ .btn.small{padding:9px 14px;font-size:.92rem}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../"><img src="../assets/logo.svg" alt="" width="34" height="34"><span>MS Games Studio</span></a>
+ <nav class="nav"><a href="../">Siteye dön</a></nav>
+</div></header>
+
+<main class="panel"><div class="wrap">
+ <h1 style="font-size:2.4rem">Yönetim paneli</h1>
+
+ <!-- login -->
+ <section id="loginBox" class="login" style="padding:30px">
+  <h2 style="font-size:1.5rem">Giriş</h2>
+  <p>Panel, ayarları GitHub'daki <code>config/buildingmanager.json</code> dosyasına kaydeder. Giriş için GitHub'da oluşturduğun erişim anahtarını (token) yapıştır. Anahtar sadece bu tarayıcıda kalır, başka hiçbir yere gönderilmez.</p>
+  <label class="f" for="tok">GitHub erişim anahtarı</label>
+  <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+  <label class="chk"><input type="checkbox" id="remember"> Bu cihazda hatırla</label>
+  <p class="muted" style="margin-top:6px">Ortak kullanılan bir bilgisayardaysan işaretleme.</p>
+  <button class="btn" id="loginBtn" style="margin-top:8px">Giriş yap</button>
+  <div id="loginMsg"></div>
+ </section>
+
+ <!-- editor -->
+ <section id="editor" class="hidden">
+  <div class="topline">
+   <p class="muted" id="meta" style="margin:0"></p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn ghost small" id="reloadBtn">Yeniden yükle</button>
+    <button class="btn ghost small" id="logoutBtn">Çıkış yap</button>
+   </div>
+  </div>
+  <div class="msg info">Kaydettiğin ayarlar oyunculara en geç 10–15 dakika içinde ulaşır. Oyun, ayarları her açılışta ve her 30 dakikada bir kontrol eder. Bu panel Building Manager 1.1 ve sonraki sürümlerde çalışır.</div>
+  <div id="form"></div>
+ </section>
+</div></main>
+
+<div class="bar hidden" id="bar"><div class="wrap">
+ <span id="dirty">Değişiklik yok</span>
+ <div style="display:flex;gap:10px">
+  <button class="btn ghost small" id="discardBtn">Değişiklikleri geri al</button>
+  <button class="btn small" id="saveBtn">Kaydet ve yayınla</button>
+ </div>
+</div></div>
+
+<script>
+// ---- repository settings (change here if the organization or repo name changes) ----
+const OWNER='msgamesstudio', REPO='msgamesstudio.github.io', PATH='config/buildingmanager.json', BRANCH='main';
+
+const SECTIONS=[
+ {id:'update',title:'Zorunlu güncelleme',warn:true,desc:'Oyuncu oyunu açtığında sürümünü buradaki numarayla karşılaştırır. Dikkatli kullan: en düşük sürümü App Store\'da henüz yayınlanmamış bir sürüme yükseltirsen kimse oyuna giremez.',fields:[
+  {k:'minVersion',t:'version',l:'En düşük sürüm (zorunlu)',h:'Bundan eski sürümdeki oyuncular "Güncelleme gerekli" ekranını görür ve güncellemeden oynayamaz. Örnek: 1.1'},
+  {k:'latestVersion',t:'version',l:'En yeni sürüm (öneri)',h:'Bundan eski sürümdeki oyunculara kapatılabilir bir "Yeni sürüm hazır" bildirimi gösterilir.'},
+  {k:'forceTitle',t:'text',l:'Zorunlu güncelleme başlığı'},
+  {k:'forceMessage',t:'textarea',l:'Zorunlu güncelleme mesajı'},
+  {k:'softMessage',t:'textarea',l:'Öneri bildirimi mesajı'},
+  {k:'appStoreUrl',t:'text',l:'App Store bağlantısı',h:'Güncelle düğmesi bu adresi açar.'}
+ ]},
+ {id:'economy',title:'Ekonomi ve zorluk',desc:'Çarpanlarda 1 = bugünkü değer. 1,2 yüzde 20 fazla, 0,8 yüzde 20 az demek.',fields:[
+  {k:'incomeMul',t:'num',l:'Kazanç çarpanı',min:.2,max:5,step:.05,h:'Odaların kira geliri.'},
+  {k:'costMul',t:'num',l:'Oyun zorluğu (fiyat çarpanı)',min:.2,max:5,step:.05,h:'Oda, kat ve asansör fiyatları. Yükseltirsen oyun zorlaşır.'},
+  {k:'xpMul',t:'num',l:'Seviye atlama zorluğu (XP çarpanı)',min:.2,max:5,step:.05,h:'Bir sonraki seviye için gereken XP. Yükseltirsen seviye atlamak zorlaşır.'},
+  {k:'buildTimeMul',t:'num',l:'İnşaat süresi çarpanı',min:.1,max:5,step:.05,h:'Oda, kat, asansör ve güneş paneli kurulum süreleri.'},
+  {k:'levelCoinsMul',t:'num',l:'Seviye atlama altın ödülü çarpanı',min:0,max:10,step:.1},
+  {k:'startCoins',t:'num',l:'Başlangıç altını',min:0,max:1000000,step:100,h:'Sadece yeni başlayan oyuncular için.'},
+  {k:'startGems',t:'num',l:'Başlangıç elması',min:0,max:1000,step:1,h:'Sadece yeni başlayan oyuncular için.'},
+  {k:'levelGemsEarly',t:'num',l:'Seviye başına elmas (1–10. seviye)',min:0,max:50,step:1},
+  {k:'levelGemsLate',t:'num',l:'Seviye başına elmas (11. seviyeden sonra)',min:0,max:50,step:1}
+ ]},
+ {id:'gemPrices',title:'Elmas fiyatları (oyun içi mağaza)',desc:'Elmasla alınan şeylerin bedeli. Gerçek parayla satılan paketlerin fiyatları (₺) Apple kuralı gereği sadece App Store Connect\'ten değişir.',fields:[
+  {k:'speedupMul',t:'num',l:'Hızlandırma elmas çarpanı',min:.1,max:5,step:.05,h:'İnşaatı elmasla bitirmenin maliyeti. 0,5 = yarı fiyat.'},
+  {k:'hireBuilder2h',t:'num',l:'2 saatlik usta kiralama',min:1,max:500,step:1,h:'elmas'},
+  {k:'goldPack1',t:'num',l:'Altın paketi 1 (+400 bin)',min:1,max:2000,step:1,h:'elmas'},
+  {k:'goldPack2',t:'num',l:'Altın paketi 2 (+800 bin)',min:1,max:2000,step:1,h:'elmas'},
+  {k:'goldPack3',t:'num',l:'Altın paketi 3 (+1,6 milyon)',min:1,max:2000,step:1,h:'elmas'},
+  {k:'boostX2',t:'num',l:'Gelir ×2 · 20 dk',min:1,max:2000,step:1,h:'elmas'},
+  {k:'boostX5',t:'num',l:'Gelir ×5 · 5 dk',min:1,max:2000,step:1,h:'elmas'}
+ ]},
+ {id:'ads',title:'Reklamlar',desc:'Geçiş reklamları sadece doğal molalarda çıkar (seviye atlama, inşaat başlatma, oyuna geri dönüş). Reklamsız paketi alan oyuncular hiç görmez.',fields:[
+  {k:'interstitialEnabled',t:'bool',l:'Geçiş reklamları açık'},
+  {k:'firstAdLevel',t:'num',l:'İlk reklamın çıkacağı seviye',min:1,max:40,step:1,h:'Oyuncu bu seviyeye gelmeden hiç geçiş reklamı görmez.'},
+  {k:'firstAdMinutes',t:'num',l:'Oyun açıldıktan sonra reklamsız süre',min:0,max:120,step:1,h:'dakika'},
+  {k:'minGapMinutes',t:'num',l:'İki geçiş reklamı arası en az süre',min:1,max:240,step:1,h:'dakika'},
+  {k:'afterRewardedMinutes',t:'num',l:'Ödüllü reklamdan sonra bekleme',min:0,max:240,step:1,h:'dakika. Oyuncu ödüllü reklam izlediyse bu süre boyunca geçiş reklamı çıkmaz.'},
+  {k:'maxPerHour',t:'num',l:'Saatte en fazla geçiş reklamı',min:0,max:20,step:1},
+  {k:'everyBuilds',t:'num',l:'Kaç inşaatta bir reklam',min:1,max:50,step:1,h:'İnşaat başlatınca çıkan reklamlar için.'}
+ ]},
+ {id:'announcement',title:'Duyuru',desc:'Oyunculara oyun açılışında bir kez gösterilen kısa mesaj. Yeni bir duyuru için kimliği değiştir; aynı kimlikli duyuru bir oyuncuya bir kez gösterilir.',fields:[
+  {k:'enabled',t:'bool',l:'Duyuru açık'},
+  {k:'id',t:'text',l:'Duyuru kimliği',h:'Örnek: yilbasi-2026'},
+  {k:'title',t:'text',l:'Başlık'},
+  {k:'text',t:'textarea',l:'Mesaj'}
+ ]}
+];
+
+const $=id=>document.getElementById(id);
+let token='',sha='',orig=null,cur=null;
+
+function b64dec(s){const bin=atob(s.replace(/\n/g,''));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
+function b64enc(str){const bytes=new TextEncoder().encode(str);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
+function api(method,body){return fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`+(method==='GET'?`?ref=${BRANCH}&t=${Date.now()}`:''),{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined})}
+function msg(el,type,text){el.innerHTML='<div class="msg '+type+'"></div>';el.firstChild.textContent=text}
+function verOk(v){return /^\d+(\.\d+){0,2}$/.test(String(v).trim())}
+
+async function load(){
+ const r=await api('GET');
+ if(r.status===401||r.status===403)throw new Error('Anahtar geçersiz ya da bu depoya yazma izni yok. GitHub\'da anahtarın "Contents: Read and write" iznine sahip olduğunu kontrol et.');
+ if(r.status===404)throw new Error(`Ayar dosyası bulunamadı: ${OWNER}/${REPO}/${PATH}. Depo adını ve dosyanın yüklendiğini kontrol et.`);
+ if(!r.ok)throw new Error('GitHub yanıt vermedi (hata '+r.status+'). Biraz sonra tekrar dene.');
+ const j=await r.json();sha=j.sha;orig=JSON.parse(b64dec(j.content));cur=JSON.parse(JSON.stringify(orig));
+ $('meta').textContent='Son kayıt: '+(orig.updatedAt?new Date(orig.updatedAt).toLocaleString('tr-TR'):'bilinmiyor');
+ render();
+}
+
+function render(){
+ const f=$('form');f.innerHTML='';
+ for(const s of SECTIONS){
+  const fs=document.createElement('fieldset');if(s.warn)fs.className='warn';
+  fs.innerHTML='<legend></legend><p class="muted"></p><div class="grid"></div>';
+  fs.querySelector('legend').textContent=s.title;fs.querySelector('p').textContent=s.desc;
+  const g=fs.querySelector('.grid');
+  for(const d of s.fields){
+   const id=s.id+'.'+d.k,box=document.createElement('div');box.className='fld';box.dataset.id=id;
+   const v=cur[s.id][d.k];
+   if(d.t==='bool'){
+    box.innerHTML='<label class="chk"><input type="checkbox"> <span></span></label>';
+    box.querySelector('span').textContent=d.l;const inp=box.querySelector('input');inp.checked=!!v;
+    inp.onchange=()=>{cur[s.id][d.k]=inp.checked;mark()};
+   }else{
+    const tag=d.t==='textarea'?'textarea':'input';
+    box.innerHTML='<label class="f"></label><div class="row"><'+tag+'></'+tag+'><button class="reset" type="button" title="Kayıtlı değere dön">Geri al</button></div>'+(d.h?'<small></small>':'');
+    const lab=box.querySelector('label'),inp=box.querySelector(tag);lab.textContent=d.l;lab.htmlFor=inp.id='i_'+id.replace('.','_');
+    if(d.h)box.querySelector('small').textContent=d.h+(d.t==='num'?` · izin verilen: ${d.min}–${d.max}`:'');
+    if(tag==='input'){inp.type=d.t==='num'?'number':'text';if(d.t==='num'){inp.min=d.min;inp.max=d.max;inp.step=d.step;inp.inputMode='decimal'}}
+    inp.value=v??'';
+    inp.oninput=()=>{cur[s.id][d.k]=d.t==='num'?(inp.value===''?'':Number(inp.value)):inp.value;mark()};
+    box.querySelector('.reset').onclick=()=>{cur[s.id][d.k]=orig[s.id][d.k];inp.value=orig[s.id][d.k]??'';mark()};
+   }
+   g.appendChild(box);
+  }
+  f.appendChild(fs);
+ }
+ mark();
+}
+
+function changes(){const out=[];for(const s of SECTIONS)for(const d of s.fields){if(JSON.stringify(cur[s.id][d.k])!==JSON.stringify(orig[s.id][d.k]))out.push({s,d})}return out}
+function mark(){
+ const ch=changes();const ids=new Set(ch.map(c=>c.s.id+'.'+c.d.k));
+ document.querySelectorAll('.fld').forEach(b=>b.classList.toggle('changed',ids.has(b.dataset.id)));
+ $('dirty').textContent=ch.length?ch.length+' değişiklik kaydedilmedi':'Değişiklik yok';
+ $('saveBtn').disabled=!ch.length;$('discardBtn').disabled=!ch.length;
+}
+
+function validate(){
+ for(const s of SECTIONS)for(const d of s.fields){
+  const v=cur[s.id][d.k];
+  if(d.t==='num'&&(v===''||isNaN(v)||v<d.min||v>d.max))return `"${d.l}" ${d.min} ile ${d.max} arasında olmalı.`;
+  if(d.t==='version'&&!verOk(v))return `"${d.l}" 1.1 veya 1.2.3 biçiminde olmalı.`;
+ }
+ return '';
+}
+function cmpVer(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0}
+
+async function save(){
+ const err=validate();const box=document.createElement('div');
+ if(err){alertBox('err',err);return}
+ if(cmpVer(cur.update.minVersion,orig.update.minVersion)>0&&!confirm(`En düşük sürümü ${cur.update.minVersion} yapıyorsun. ${cur.update.minVersion} sürümü App Store'da yayında değilse kimse oyuna giremez. Devam edilsin mi?`))return;
+ cur.updatedAt=new Date().toISOString();
+ $('saveBtn').disabled=true;$('saveBtn').textContent='Kaydediliyor…';
+ try{
+  const r=await api('PUT',{message:'Panel: Building Manager ayarları güncellendi',content:b64enc(JSON.stringify(cur,null,2)+'\n'),sha,branch:BRANCH});
+  if(r.status===409)throw new Error('Dosya bu arada başka bir yerden değişmiş. "Yeniden yükle"ye basıp değişikliklerini tekrar yap.');
+  if(!r.ok)throw new Error('Kaydedilemedi (hata '+r.status+'). Anahtarın yazma izni olduğunu kontrol et.');
+  const j=await r.json();sha=j.content.sha;orig=JSON.parse(JSON.stringify(cur));
+  $('meta').textContent='Son kayıt: '+new Date(cur.updatedAt).toLocaleString('tr-TR');render();
+  alertBox('ok','Kaydedildi ve yayınlandı. Oyuncular yeni ayarları 10–15 dakika içinde alır.');
+ }catch(e){alertBox('err',e.message)}
+ finally{$('saveBtn').textContent='Kaydet ve yayınla';mark()}
+}
+function alertBox(type,text){let a=$('alert');if(!a){a=document.createElement('div');a.id='alert';$('editor').insertBefore(a,$('form'))}msg(a,type,text);a.scrollIntoView({block:'center',behavior:'smooth'})}
+
+async function login(t){
+ token=t.trim();if(!token){msg($('loginMsg'),'err','Anahtar boş olamaz.');return}
+ $('loginBtn').disabled=true;$('loginBtn').textContent='Kontrol ediliyor…';
+ try{await load();
+  if($('remember').checked)localStorage.setItem('ms_admin_tok',token);else sessionStorage.setItem('ms_admin_tok',token);
+  $('loginBox').classList.add('hidden');$('editor').classList.remove('hidden');$('bar').classList.remove('hidden');
+ }catch(e){msg($('loginMsg'),'err',e.message);token=''}
+ finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Giriş yap'}
+}
+$('loginBtn').onclick=()=>login($('tok').value);
+$('tok').onkeydown=e=>{if(e.key==='Enter')login($('tok').value)};
+$('saveBtn').onclick=save;
+$('discardBtn').onclick=()=>{cur=JSON.parse(JSON.stringify(orig));render()};
+$('reloadBtn').onclick=async()=>{try{await load();alertBox('info','Kayıtlı ayarlar yeniden yüklendi.')}catch(e){alertBox('err',e.message)}};
+$('logoutBtn').onclick=()=>{localStorage.removeItem('ms_admin_tok');sessionStorage.removeItem('ms_admin_tok');location.reload()};
+window.addEventListener('beforeunload',e=>{if(orig&&changes().length){e.preventDefault();e.returnValue=''}});
+let saved='';try{saved=localStorage.getItem('ms_admin_tok')||sessionStorage.getItem('ms_admin_tok')||''}catch(e){}
+if(saved){$('remember').checked=!!localStorage.getItem('ms_admin_tok');login(saved)}
+</script>
+</body>
+</html>
