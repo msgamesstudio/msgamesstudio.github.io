@@ -1,5 +1,6 @@
 {
- "build": 2,
- "minNative": "1.2",
- "url": "https://msgamesstudio.github.io/building-manager/ota/bm-2.zip"
+ "build": 4,
+ "minNative": "1.3",
+ "url": "https://msgamesstudio.github.io/building-manager/ota/bm-4.zip",
+ "checksum": "4a4b191066e6890508a98c5604c5742c46f311d03894dd8c5920cb31cd2462d6"
 }
