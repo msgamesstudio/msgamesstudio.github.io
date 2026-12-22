@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-22T20:41:00Z",
+  "updatedAt": "2026-12-22T20:56:11.796Z",
   "update": {
     "minVersion": "1.0",
     "latestVersion": "1.3",
@@ -13,7 +13,7 @@
     "incomeMul": 1,
     "costMul": 1,
     "xpMul": 1,
-    "buildTimeMul": 1,
+    "buildTimeMul": 0.7,
     "levelCoinsMul": 1,
     "startCoins": 2000,
     "startGems": 25,
@@ -31,12 +31,12 @@
   },
   "ads": {
     "interstitialEnabled": true,
-    "firstAdLevel": 4,
-    "firstAdMinutes": 3,
-    "minGapMinutes": 5,
+    "firstAdLevel": 3,
+    "firstAdMinutes": 2,
+    "minGapMinutes": 4,
     "afterRewardedMinutes": 5,
     "maxPerHour": 4,
-    "everyBuilds": 4
+    "everyBuilds": 5
   },
   "announcement": {
     "enabled": false,
