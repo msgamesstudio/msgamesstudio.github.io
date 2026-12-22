@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-19T00:00:00Z",
+  "updatedAt": "2026-12-22T08:42:51Z",
   "update": {
     "minVersion": "1.0",
-    "latestVersion": "1.0",
+    "latestVersion": "1.2",
     "forceTitle": "Güncelleme gerekli",
     "forceMessage": "Building Manager'ın yeni sürümü çıktı. Oynamaya devam etmek için lütfen güncelle. İlerlemen korunur.",
     "softMessage": "Yeni sürüm hazır! Yenilikleri görmek için App Store'dan güncelleyebilirsin.",
