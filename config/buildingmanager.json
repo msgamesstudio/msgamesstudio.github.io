@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-22T20:56:11.796Z",
+  "updatedAt": "2026-12-26T10:02:49.000Z",
   "update": {
     "minVersion": "1.0",
     "latestVersion": "1.3",
@@ -16,7 +16,7 @@
     "buildTimeMul": 0.7,
     "levelCoinsMul": 1,
     "startCoins": 2000,
-    "startGems": 25,
+    "startGems": 10,
     "levelGemsEarly": 3,
     "levelGemsLate": 2
   },
