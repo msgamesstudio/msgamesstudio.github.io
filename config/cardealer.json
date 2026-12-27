@@ -1,14 +1,27 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-27T15:45:00.000Z",
+  "updatedAt": "2026-12-27T16:10:00.000Z",
   "ads": {
     "enabled": true,
     "rewardedUnit": "",
-    "gemAdsPerDay": 2,
-    "gemAdsPerRealDay": 10,
+    "interstitialUnit": "",
+    "breaksEnabled": true,
+    "breakFirstLevel": 3,
+    "breakFirstMinutes": 3,
+    "breakGapMinutes": 3,
+    "breakAfterVideoMinutes": 2,
+    "breaksPerHour": 12,
+    "gemsPerAd": 3,
+    "gemAdsPerDay": 5,
+    "gemAdsPerRealDay": 15,
     "sponsorAdsPerDay": 3,
     "sponsorAdsPerDayVip": 5,
-    "towAdsPerDay": 2
+    "towAdsPerDay": 2,
+    "saleAdsPerDay": 5,
+    "listingAdsPerDay": 3,
+    "retryAdsPerDay": 3,
+    "promoAdsPerDay": 1,
+    "auctionAdsPerDay": 1
   },
   "online": {
     "enabled": true,

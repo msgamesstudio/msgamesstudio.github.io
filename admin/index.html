@@ -159,14 +159,29 @@ const BM_SECTIONS=[
  ]}
 ];
 const CD_SECTIONS=[
- {id:'ads',title:'AdMob ve reklamlar',desc:'Oyunda yalnızca oyuncunun kendi isteğiyle açtığı ödüllü reklamlar var. Buradaki her şey App Store güncellemesi olmadan değişir. AdMob uygulama kimliği (~ işaretli olan) burada değildir, o uygulamanın içine gömülür.',fields:[
-  {k:'enabled',t:'bool',l:'Gerçek reklamlar açık'},
+ {id:'ads',title:'AdMob ve reklamlar',desc:'Ödüllü reklamı oyuncu kendi isteğiyle açar. Buradaki her şey App Store güncellemesi olmadan değişir. AdMob uygulama kimliği (~ işaretli olan) burada değildir, o uygulamanın içine gömülür.',fields:[
+  {k:'enabled',t:'bool',l:'Gerçek reklamlar açık (hepsi)'},
   {k:'rewardedUnit',t:'unit',l:'Ödüllü reklam birimi kimliği',h:'AdMob → Reklam birimleri → Ödüllü. Örnek: ca-app-pub-2508781860844201/1234567890. Boşsa gerçek reklam çıkmaz, oyun 8 saniyelik kendi tanıtımını gösterir.'},
-  {k:'gemAdsPerDay',t:'num',int:true,l:'Elmas reklamı (oyun günü başına)',min:0,max:20,step:1,h:'Her biri 1 elmas verir.'},
+  {k:'gemsPerAd',t:'num',int:true,l:'Bir elmas reklamı kaç elmas verir',min:1,max:20,step:1},
+  {k:'gemAdsPerDay',t:'num',int:true,l:'Elmas reklamı (oyun günü başına)',min:0,max:20,step:1},
   {k:'gemAdsPerRealDay',t:'num',int:true,l:'Elmas reklamı (gerçek gün başına)',min:0,max:20,step:1,h:'Oyuncu oyun gününü art arda bitirse de bu sayıyı geçemez.'},
   {k:'sponsorAdsPerDay',t:'num',int:true,l:'Sponsor reklamı (oyun günü başına)',min:0,max:20,step:1,h:'Oyun parası verir.'},
   {k:'sponsorAdsPerDayVip',t:'num',int:true,l:'Sponsor reklamı, VIP oyuncular',min:5,max:20,step:1,h:'VIP paketinde 5 hak satılıyor, daha aza inemez.'},
-  {k:'towAdsPerDay',t:'num',int:true,l:'Reklamla araç getirme (oyun günü başına)',min:0,max:20,step:1}
+  {k:'towAdsPerDay',t:'num',int:true,l:'Reklamla araç getirme (oyun günü başına)',min:0,max:20,step:1},
+  {k:'saleAdsPerDay',t:'num',int:true,l:'Satış primi reklamı (oyun günü başına)',min:0,max:20,step:1,h:'Araç satınca %5 ek para teklif eder.'},
+  {k:'listingAdsPerDay',t:'num',int:true,l:'Reklamla yeni ilanlar (oyun günü başına)',min:0,max:20,step:1,h:'30 elmas yerine.'},
+  {k:'retryAdsPerDay',t:'num',int:true,l:'Reklamla pazarlığı yeniden açma (oyun günü başına)',min:0,max:20,step:1,h:'20 elmas yerine.'},
+  {k:'promoAdsPerDay',t:'num',int:true,l:'Reklamla satış kampanyası (oyun günü başına)',min:0,max:20,step:1,h:'50 elmas yerine.'},
+  {k:'auctionAdsPerDay',t:'num',int:true,l:'Reklamla müzayede bileti (oyun günü başına)',min:0,max:20,step:1,h:'50 elmas yerine.'}
+ ]},
+ {id:'ads',title:'Geçiş reklamları',desc:'Kendiliğinden çıkan tam ekran reklam. Yalnızca gün bitince, yarış sonunda ve alım satım tamamlanınca çıkar. Başlangıç, Kurucu veya VIP paketini alan oyuncu hiç görmez. Çok sık çıkarsa oyuncu oyunu siler, 2 dakikanın altına inme.',fields:[
+  {k:'breaksEnabled',t:'bool',l:'Geçiş reklamları açık'},
+  {k:'interstitialUnit',t:'unit',l:'Geçiş reklamı birimi kimliği',h:'AdMob → Reklam birimleri → Geçiş. Boşsa geçiş reklamı çıkmaz.'},
+  {k:'breakGapMinutes',t:'num',int:true,l:'İki geçiş reklamı arası en az süre',min:1,max:60,step:1,h:'dakika'},
+  {k:'breaksPerHour',t:'num',int:true,l:'Saatte en fazla geçiş reklamı',min:0,max:30,step:1},
+  {k:'breakFirstLevel',t:'num',int:true,l:'İlk reklamın çıkacağı seviye',min:1,max:40,step:1},
+  {k:'breakFirstMinutes',t:'num',int:true,l:'Oyun açıldıktan sonra reklamsız süre',min:0,max:60,step:1,h:'dakika'},
+  {k:'breakAfterVideoMinutes',t:'num',int:true,l:'Ödüllü reklamdan sonra bekleme',min:0,max:60,step:1,h:'dakika'}
  ]},
  {id:'online',title:'Online kulüp (Firebase)',desc:'Arkadaşlar, davet ve haftanın listesi. İki değer de Firebase konsolunda, Proje ayarları → iOS uygulaması → GoogleService-Info.plist dosyasının içindedir. Boşsa bu ekranlar oyunda görünmez.',fields:[
   {k:'enabled',t:'bool',l:'Online kulüp açık'},
