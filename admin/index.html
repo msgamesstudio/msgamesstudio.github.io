@@ -72,9 +72,12 @@
 <main class="panel"><div class="wrap">
  <h1 style="font-size:2.4rem">Yönetim paneli</h1>
 
+ <!-- two doors: players need the e-mail account only, game settings need the GitHub key -->
+ <div class="games" id="doors" style="margin-bottom:18px" role="group" aria-label="Ne yapmak istiyorsun?"><button type="button" id="dPeople" aria-pressed="false">Car Dealer oyuncuları</button><button type="button" id="dSet" aria-pressed="false">Oyun ayarları</button></div>
+
  <!-- login -->
- <section id="loginBox" class="login" style="padding:30px">
-  <h2 style="font-size:1.5rem">Giriş</h2>
+ <section id="loginBox" class="login hidden" style="padding:30px">
+  <h2 style="font-size:1.5rem">Oyun ayarlarına giriş</h2>
   <p>Panel, oyun ayarlarını GitHub'daki <code>config</code> klasörüne kaydeder. Giriş için GitHub'da oluşturduğun erişim anahtarını (token) yapıştır. Anahtar sadece bu tarayıcıda kalır, başka hiçbir yere gönderilmez.</p>
   <label class="f" for="tok">GitHub erişim anahtarı</label>
   <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
@@ -97,8 +100,8 @@
   <div class="games views hidden" id="views" role="group" aria-label="Bölüm seç"><button type="button" id="vSet" aria-pressed="true">Ayarlar</button><button type="button" id="vPeople" aria-pressed="false">Oyuncular</button></div>
   <div class="msg info" id="gameInfo"></div>
   <div id="form"></div>
-  <div id="people" class="hidden"></div>
  </section>
+ <div id="people" class="hidden"></div>
 </div></main>
 
 <div class="bar hidden" id="bar"><div class="wrap">
@@ -215,7 +218,7 @@ try{if(GAMES[localStorage.getItem('ms_admin_game')])game=localStorage.getItem('m
 SECTIONS=GAMES[game].sections;
 
 const $=id=>document.getElementById(id);
-let token='',sha='',orig=null,cur=null;
+let token='',sha='',orig=null,cur=null,open=null; // open: the public config, enough to reach the player list without the GitHub key
 
 function b64dec(s){const bin=atob(s.replace(/\n/g,''));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
 function b64enc(str){const bytes=new TextEncoder().encode(str);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
@@ -319,7 +322,7 @@ async function login(t){
  $('loginBtn').disabled=true;$('loginBtn').textContent='Kontrol ediliyor…';
  try{await load();
   if($('remember').checked)localStorage.setItem('ms_admin_tok',token);else sessionStorage.setItem('ms_admin_tok',token);
-  $('loginBox').classList.add('hidden');$('editor').classList.remove('hidden');$('bar').classList.remove('hidden');
+  $('doors').classList.add('hidden');$('loginBox').classList.add('hidden');$('editor').classList.remove('hidden');$('bar').classList.remove('hidden');
  }catch(e){msg($('loginMsg'),'err',e.message);token=''}
  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Giriş yap'}
 }
@@ -338,11 +341,10 @@ const People=(()=>{
  const num=n=>Math.round(n||0).toLocaleString('tr-TR'),usd=n=>'$'+Math.round(n||0).toLocaleString('en-US');
  const ago=t=>{const m=Math.max(0,(Date.now()-t)/6e4);return !t?'—':m<2?'şimdi':m<60?Math.floor(m)+' dk önce':m<1440?Math.floor(m/60)+' sa önce':m<43200?Math.floor(m/1440)+' gün önce':new Date(t).toLocaleDateString('tr-TR')};
  const week=()=>Math.floor((Date.now()+27e7)/6048e5);
- let pass=null,on=false,rows=[],gifts=[],picked=new Set(),sort=['t',-1],find='',note=null,busy=false;
- const base=()=>String(orig?.online?.database||'').replace(/\/$/,''),key=()=>orig?.online?.apiKey||'';
+ let pass=null,on=false,stay=false,rows=[],gifts=[],picked=new Set(),sort=['t',-1],find='',note=null,busy=false;
+ const link=()=>orig?.online||open?.online||{},base=()=>String(link().database||'').replace(/\/$/,''),key=()=>link().apiKey||'';
  const E=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))if(k==='class')e.className=v;else if(k.startsWith('on')||k in e)e[k]=v;else e.setAttribute(k,v);e.append(...kids.filter(k=>k!=null));return e};
- const store=()=>{try{return localStorage.getItem('ms_admin_tok')?localStorage:sessionStorage}catch(e){return null}};
- const keep=v=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);if(v)store()?.setItem(KEY,v)}catch(e){}};
+ const keep=v=>{try{const box=stay||localStorage.getItem(KEY)||localStorage.getItem('ms_admin_tok')?localStorage:sessionStorage;localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);if(v)box.setItem(KEY,v)}catch(e){}};
  const kept=()=>{try{return localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||''}catch(e){return ''}};
  const why=c=>/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(c)?'E-posta veya şifre yanlış.':/NOT_ALLOWED|PASSWORD_LOGIN_DISABLED|CONFIGURATION_NOT_FOUND/.test(c)?'Firebase\'de e-posta ile giriş kapalı. Authentication → Oturum açma yöntemi → E-posta/Şifre seçeneğini aç.':/TOO_MANY/.test(c)?'Çok fazla deneme yapıldı. Biraz sonra yeniden dene.':/API.?KEY/i.test(c)?'API_KEY kabul edilmedi. Ayarlar → Online kulüp bölümünü kontrol et.':/DISABLED/.test(c)?'Bu hesap kapatılmış.':'Giriş yapılamadı ('+c+').';
  async function post(url,body){
@@ -425,8 +427,8 @@ const People=(()=>{
   return E('div',{class:'box'},E('h2',{},'Gönderilen hediyeler'),E('div',{class:'scroll',style:'max-height:340px'},E('table',{class:'pl',style:'min-width:760px'},E('thead',{},E('tr',{},...['Tarih','Oyuncu','Elmas','Oyun parası','Neden','Durum'].map((t,i)=>E('th',{class:i===2||i===3?'':'l',style:'padding:11px 10px'},t)))),body)))
  }
  function loginBox(){
-  const mail=E('input',{type:'text',id:'pMail',autocomplete:'username',inputMode:'email'}),word=E('input',{type:'password',id:'pWord',autocomplete:'current-password'});
-  return E('form',{class:'login',onsubmit(e){e.preventDefault();const a=mail.value.trim(),b=word.value;if(!a||!b){note=['err','E-posta ve şifreyi yaz.'];draw();return}run(async()=>{await enter(a,b);await read()})}},E('h2',{style:'font-size:1.5rem'},'Oyuncu listesine giriş'),E('p',{},'Firebase\'de açtığın yönetici hesabıyla gir. Oyuncu bilgileri yalnızca bu hesaba açılır.'),E('label',{class:'f',for:'pMail'},'E-posta'),mail,E('label',{class:'f',for:'pWord'},'Şifre'),word,E('button',{class:'btn',type:'submit',disabled:busy,style:'margin-top:16px'},busy?'Bekle…':'Giriş yap'))
+  const mail=E('input',{type:'text',id:'pMail',autocomplete:'username',inputMode:'email'}),word=E('input',{type:'password',id:'pWord',autocomplete:'current-password'}),hold=E('input',{type:'checkbox',id:'pStay',checked:stay,onchange(){stay=this.checked}});
+  return E('form',{class:'login',onsubmit(e){e.preventDefault();const a=mail.value.trim(),b=word.value;if(!a||!b){note=['err','E-posta ve şifreyi yaz.'];draw();return}run(async()=>{await enter(a,b);await read()})}},E('h2',{style:'font-size:1.5rem'},'Oyuncu listesine giriş'),E('p',{},'Firebase\'de açtığın yönetici hesabıyla gir. Oyuncu bilgileri yalnızca bu hesaba açılır.'),E('label',{class:'f',for:'pMail'},'E-posta'),mail,E('label',{class:'f',for:'pWord'},'Şifre'),word,E('label',{class:'chk'},hold,' Bu cihazda hatırla'),E('button',{class:'btn',type:'submit',disabled:busy,style:'margin-top:16px'},busy?'Bekle…':'Giriş yap'))
  }
  function draw(){
   const box=$('people');if(!on)return;
@@ -453,13 +455,20 @@ const People=(()=>{
   if(!pass&&old&&key()&&base())run(async()=>{try{await renew(old)}catch(e){keep('');throw new Error('Yeniden giriş yapman gerekiyor.')}await read()});
   else if(pass&&!pass.stranger)run(read);else draw()
  }
- function forget(){pass=null;rows=[];gifts=[];picked.clear();note=null;keep('')}
+ function forget(){pass=null;stay=false;rows=[];gifts=[];picked.clear();note=null;keep('')}
  return {show,forget}
 })();
 $('vSet').onclick=()=>People.show(false);$('vPeople').onclick=()=>People.show(true);
 window.addEventListener('beforeunload',e=>{if(orig&&changes().length){e.preventDefault();e.returnValue=''}});
+async function door(people){
+ $('dPeople').setAttribute('aria-pressed',String(people));$('dSet').setAttribute('aria-pressed',String(!people));$('loginBox').classList.toggle('hidden',people);
+ if(!people){People.show(false);return}
+ if(!open)try{const r=await fetch('../'+GAMES.cd.path+'?t='+Date.now());if(!r.ok)throw 0;open=await r.json()}catch(e){if($('dPeople').getAttribute('aria-pressed')==='true'){$('people').classList.remove('hidden');msg($('people'),'err','Bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile.')}return}
+ if($('dPeople').getAttribute('aria-pressed')==='true'&&$('editor').classList.contains('hidden'))People.show(true);
+}
+$('dPeople').onclick=()=>door(true);$('dSet').onclick=()=>door(false);
 let saved='';try{saved=localStorage.getItem('ms_admin_tok')||sessionStorage.getItem('ms_admin_tok')||''}catch(e){}
-if(saved){$('remember').checked=!!localStorage.getItem('ms_admin_tok');login(saved)}
+if(saved){$('remember').checked=!!localStorage.getItem('ms_admin_tok');door(false);login(saved)}else door(true);
 </script>
 </body>
 </html>
