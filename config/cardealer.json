@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "updatedAt": "2026-12-27T15:45:00.000Z",
   "ads": {
     "enabled": true,
     "rewardedUnit": "",
@@ -14,7 +14,7 @@
     "enabled": true,
     "apiKey": "",
     "database": "",
-    "weekPrize": 50
+    "weekPrize": 100
   },
   "links": {
     "instagram": "https://www.instagram.com/msgames.studio/",
@@ -28,8 +28,8 @@
   "gifts": {
     "share": 15,
     "shareEveryDays": 1,
-    "inviteHost": 15,
-    "inviteGuest": 10,
-    "visitPage": 10
+    "inviteHost": 50,
+    "inviteGuest": 50,
+    "visitPage": 50
   }
 }
