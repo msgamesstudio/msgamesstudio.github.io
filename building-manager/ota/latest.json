@@ -1,6 +1,6 @@
 {
- "build": 8,
- "minNative": "1.3",
- "url": "https://msgamesstudio.github.io/building-manager/ota/bm-8.zip",
- "checksum": "ba89db28f8ae9ddb4d6d301cf86b792fd82e10d3b2ad3bdb1a355e8d9b9f1547"
+ "build": 12,
+ "minNative": "1.4",
+ "url": "https://msgamesstudio.github.io/building-manager/ota/bm-12.zip",
+ "checksum": "8ae93a1b98b80ba980e2849dcad9b0f4a0ec2daa0c5c7cc03261cf0f1d14010d"
 }
