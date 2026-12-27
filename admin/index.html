@@ -35,6 +35,26 @@
  .hidden{display:none!important}
  .topline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
  .btn.small{padding:9px 14px;font-size:.92rem}
+ .games.views{margin:14px 0 18px}
+ .views button{padding:8px 16px}
+ .box{background:var(--card);border-radius:16px;border:2px solid var(--edge);padding:22px 24px;margin:0 0 22px}
+ .box h2{font-size:1.35rem;margin:0 0 6px}
+ .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 18px}
+ .cards div{background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:12px 16px}
+ .cards small{display:block;color:var(--soft)}.cards b{font-size:1.35rem}
+ .find{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.find input{flex:1;min-width:220px}
+ .scroll{overflow:auto;border:2px solid var(--edge);border-radius:14px;background:var(--card);max-height:620px}
+ table.pl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:900px}
+ table.pl th{position:sticky;top:0;background:#0f1031;color:#fff;text-align:right;font-size:.88rem;padding:0;z-index:1}
+ table.pl th button{all:unset;cursor:pointer;padding:11px 10px;display:block;width:100%;box-sizing:border-box;font-weight:800}
+ table.pl th button:focus-visible{outline:3px solid var(--line);outline-offset:-3px}
+ table.pl td{padding:9px 10px;border-top:1px solid var(--edge);text-align:right;white-space:nowrap}
+ table.pl .l{text-align:left}table.pl td small{color:var(--soft);display:block}
+ table.pl tbody tr{cursor:pointer}table.pl tbody tr.on{background:#2e2a55}
+ table.pl input{width:20px;height:20px;vertical-align:middle}
+ .give .btn{justify-content:center}.give{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+ select{width:100%;padding:11px 12px;border:2px solid var(--edge);border-radius:10px;font:inherit;background:var(--night);color:var(--cream)}
+ .tag{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:800;font-size:.85rem;background:#3b3566}.tag.ok{background:#1f6b2a;color:#fff}
  .games{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
  .games button{border:2px solid var(--edge);background:var(--card);color:var(--cream);border-radius:12px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
  .games button[aria-pressed=true]{background:var(--line);border-color:var(--line);color:var(--dark)}
@@ -74,8 +94,10 @@
    </div>
   </div>
   <div class="games" id="games" role="group" aria-label="Oyun seç"></div>
+  <div class="games views hidden" id="views" role="group" aria-label="Bölüm seç"><button type="button" id="vSet" aria-pressed="true">Ayarlar</button><button type="button" id="vPeople" aria-pressed="false">Oyuncular</button></div>
   <div class="msg info" id="gameInfo"></div>
   <div id="form"></div>
+  <div id="people" class="hidden"></div>
  </section>
 </div></main>
 
@@ -199,7 +221,7 @@ async function load(){
 function render(){
  const gs=$('games');gs.innerHTML='';
  for(const k in GAMES){const b=document.createElement('button');b.type='button';b.textContent=GAMES[k].name;b.setAttribute('aria-pressed',String(k===game));b.onclick=()=>pickGame(k);gs.appendChild(b)}
- $('gameInfo').textContent=GAMES[game].info;
+ $('gameInfo').textContent=GAMES[game].info;$('views').classList.toggle('hidden',game!=='cd');if(game!=='cd')People.show(false);
  const f=$('form');f.innerHTML='';
  for(const s of SECTIONS){
   const fs=document.createElement('fieldset');if(s.warn)fs.className='warn';
@@ -291,7 +313,135 @@ $('tok').onkeydown=e=>{if(e.key==='Enter')login($('tok').value)};
 $('saveBtn').onclick=save;
 $('discardBtn').onclick=()=>{cur=JSON.parse(JSON.stringify(orig));render()};
 $('reloadBtn').onclick=async()=>{try{await load();alertBox('info','Kayıtlı ayarlar yeniden yüklendi.')}catch(e){alertBox('err',e.message)}};
-$('logoutBtn').onclick=()=>{localStorage.removeItem('ms_admin_tok');sessionStorage.removeItem('ms_admin_tok');location.reload()};
+$('logoutBtn').onclick=()=>{People.forget();localStorage.removeItem('ms_admin_tok');sessionStorage.removeItem('ms_admin_tok');location.reload()};
+// ---- players of Car Dealer 3D: Firebase, read and written with the manager's own account. The rules on the server decide what is allowed.
+const People=(()=>{
+ const first=['Hızlı','Usta','Cesur','Sakin','Parlak','Çelik','Altın','Gümüş','Mavi','Kızıl','Şanslı','Güçlü','Neşeli','Turbo','Yıldız','Fırtına','Gizemli','Efsane','Çevik','Kararlı','Rüzgârlı','Tatlı','Keskin','Büyük'];
+ const second=['Kartal','Aslan','Şahin','Tilki','Kaplan','Kurt','Panter','Yunus','Pilot','Galerici','Şoför','Tamirci','Piston','Vites','Motor','Direksiyon','Baykuş','Leopar','Koçbaşı','Kaptan','Atmaca','Bizon','Kunduz','Çaylak'];
+ const nameOf=n=>(first[n%64]||first[0])+' '+(second[Math.floor(n/64)%64]||second[0])+' '+Math.floor(n/4096)%100;
+ const reasons=['Hediye','Teşekkür hediyesi','Sorun için telafi','Etkinlik ödülü'],KEY='ms_admin_people',LIMIT=500,GEMS=20000,CASH=1e7;
+ const num=n=>Math.round(n||0).toLocaleString('tr-TR'),usd=n=>'$'+Math.round(n||0).toLocaleString('en-US');
+ const ago=t=>{const m=Math.max(0,(Date.now()-t)/6e4);return !t?'—':m<2?'şimdi':m<60?Math.floor(m)+' dk önce':m<1440?Math.floor(m/60)+' sa önce':m<43200?Math.floor(m/1440)+' gün önce':new Date(t).toLocaleDateString('tr-TR')};
+ const week=()=>Math.floor((Date.now()+27e7)/6048e5);
+ let pass=null,on=false,rows=[],gifts=[],picked=new Set(),sort=['t',-1],find='',note=null,busy=false;
+ const base=()=>String(orig?.online?.database||'').replace(/\/$/,''),key=()=>orig?.online?.apiKey||'';
+ const E=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))if(k==='class')e.className=v;else if(k.startsWith('on')||k in e)e[k]=v;else e.setAttribute(k,v);e.append(...kids.filter(k=>k!=null));return e};
+ const store=()=>{try{return localStorage.getItem('ms_admin_tok')?localStorage:sessionStorage}catch(e){return null}};
+ const keep=v=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);if(v)store()?.setItem(KEY,v)}catch(e){}};
+ const kept=()=>{try{return localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||''}catch(e){return ''}};
+ const why=c=>/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(c)?'E-posta veya şifre yanlış.':/NOT_ALLOWED|PASSWORD_LOGIN_DISABLED|CONFIGURATION_NOT_FOUND/.test(c)?'Firebase\'de e-posta ile giriş kapalı. Authentication → Oturum açma yöntemi → E-posta/Şifre seçeneğini aç.':/TOO_MANY/.test(c)?'Çok fazla deneme yapıldı. Biraz sonra yeniden dene.':/API.?KEY/i.test(c)?'API_KEY kabul edilmedi. Ayarlar → Online kulüp bölümünü kontrol et.':/DISABLED/.test(c)?'Bu hesap kapatılmış.':'Giriş yapılamadı ('+c+').';
+ async function post(url,body){
+  let r;try{r=await fetch(url+'?key='+encodeURIComponent(key()),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('Firebase\'e ulaşılamadı. İnternet bağlantını kontrol et.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(why(j.error?.message||String(r.status)));return j
+ }
+ async function enter(email,password){
+  const j=await post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',{email,password,returnSecureToken:true});
+  pass={id:j.idToken,uid:j.localId,refresh:j.refreshToken,until:Date.now()+(+j.expiresIn||3600)*1000-3e5};keep(pass.refresh)
+ }
+ async function renew(refresh){
+  const j=await post('https://securetoken.googleapis.com/v1/token',{grant_type:'refresh_token',refresh_token:refresh});
+  pass={id:j.id_token,uid:j.user_id,refresh:j.refresh_token,until:Date.now()+(+j.expires_in||3600)*1000-3e5};keep(pass.refresh)
+ }
+ async function db(method,path,query={},body){
+  if(pass.until<Date.now())await renew(pass.refresh);
+  const q=new URLSearchParams({...query,auth:pass.id});let r;
+  try{r=await fetch(base()+'/'+path+'.json?'+q,{method,body:body===undefined?undefined:JSON.stringify(body)})}catch(e){throw new Error('Veritabanına ulaşılamadı. DATABASE_URL değerini ve internetini kontrol et.')}
+  if(r.status===401||r.status===403){const e=new Error('İzin yok');e.denied=true;throw e}
+  if(!r.ok)throw new Error('Veritabanı yanıt vermedi (hata '+r.status+').');return r.json()
+ }
+ const person=(id,p,s={},pts=0)=>({id,name:nameOf(p.n),code:p.c||'',lv:p.lv|0,w:p.w||0,m:s.m||0,e:s.e||0,g:s.g||0,s:s.s||0,d:s.d||0,p:pts,t:p.t||0});
+ async function read(){
+  let boss=false;try{boss=await db('GET','admins/'+pass.uid)===true}catch(e){if(!e.denied)throw e}
+  if(!boss){pass.stranger=true;return}
+  pass.stranger=false;
+  const last=k=>({orderBy:JSON.stringify(k),limitToLast:String(LIMIT)});
+  const [people,stats,points,given]=await Promise.all([db('GET','players',last('t')),db('GET','stats',last('t')),db('GET','weeks/'+week(),{orderBy:'"p"',limitToLast:'100'}),db('GET','grants')]);
+  rows=Object.entries(people||{}).map(([id,p])=>person(id,p,stats?.[id],points?.[id]?.p));
+  gifts=Object.entries(given||{}).flatMap(([uid,all])=>Object.entries(all).map(([id,g])=>({uid,id,...g}))).sort((a,b)=>b.t-a.t);
+  for(const id of [...picked])if(!rows.some(r=>r.id===id))picked.delete(id)
+ }
+ // A code that is not among the latest players is looked up on its own.
+ async function byCode(code){
+  const id=await db('GET','codes/'+code);if(!id)throw new Error('Bu kodla bir oyuncu bulunamadı.');
+  const [p,s]=await Promise.all([db('GET','players/'+id),db('GET','stats/'+id)]);if(!p)throw new Error('Bu oyuncu hesabını silmiş.');
+  if(!rows.some(r=>r.id===id))rows.push(person(id,p,s||{}))
+ }
+ async function run(f){if(busy)return;busy=true;note=null;draw();try{await f()}catch(e){note=['err',e.denied?'Bu işlem için izin yok. Firebase\'deki kuralların güncel olduğunu kontrol et.':e.message]}busy=false;draw()}
+ const shown=()=>{const q=find.trim().toLocaleLowerCase('tr-TR');return rows.filter(r=>!q||r.name.toLocaleLowerCase('tr-TR').includes(q)||r.code.toLowerCase().includes(find.trim().toLowerCase())).sort((a,b)=>{const [k,d]=sort,x=a[k],y=b[k];return (typeof x==='string'?x.localeCompare(y,'tr'):x-y)*d})};
+ const cols=[['name','Oyuncu'],['lv','Seviye'],['w','Galeri değeri'],['e','Toplam gelir'],['m','Kasadaki para'],['g','Elmas'],['s','Satılan araç'],['p','Haftalık puan'],['t','Son görülme']];
+ function table(){
+  const list=shown(),head=E('tr',{},E('th',{class:'l'},all(list)));
+  for(const [k,t] of cols)head.append(E('th',{class:k==='name'?'l':'','aria-sort':sort[0]===k?(sort[1]<0?'descending':'ascending'):'none'},E('button',{type:'button',onclick(){sort=[k,sort[0]===k?-sort[1]:k==='name'?1:-1];draw()}},t+(sort[0]===k?(sort[1]<0?' ↓':' ↑'):''))));
+  const body=E('tbody');
+  for(const r of list){
+   const flip=()=>{picked.has(r.id)?picked.delete(r.id):picked.add(r.id);draw()};
+   body.append(E('tr',{class:picked.has(r.id)?'on':'',onclick:flip},E('td',{class:'l'},E('input',{type:'checkbox',checked:picked.has(r.id),'aria-label':r.name+' seç',onclick(e){e.stopPropagation();flip()}})),
+    E('td',{class:'l'},E('b',{},r.name),E('small',{},r.code)),...[num(r.lv),usd(r.w),usd(r.e),usd(r.m),num(r.g),num(r.s),num(r.p),ago(r.t)].map(v=>E('td',{},v))))
+  }
+  return E('div',{class:'scroll',id:'plScroll'},E('table',{class:'pl'},E('thead',{},head),body))
+ }
+ const all=list=>E('input',{type:'checkbox','aria-label':'Görünenlerin hepsini seç',style:'margin:0 10px',checked:list.length>0&&list.every(r=>picked.has(r.id)),onclick(){const full=list.every(r=>picked.has(r.id));for(const r of list)full?picked.delete(r.id):picked.add(r.id);draw()}});
+ let form={g:'',m:'',r:0};
+ function giveBox(){
+  const who=rows.filter(r=>picked.has(r.id)),field=(k,label,most,hint)=>E('div',{},E('label',{class:'f',for:'gv_'+k},label),E('input',{type:'number',id:'gv_'+k,min:0,max:most,step:1,inputMode:'numeric',value:form[k],placeholder:'0',oninput(){form[k]=this.value}}),E('small',{class:'muted'},hint));
+  const pick=E('select',{id:'gv_r',onchange(){form.r=+this.value}},...reasons.map((t,i)=>E('option',{value:i,selected:i===form.r},t)));
+  return E('div',{class:'box'},E('h2',{},'Hediye gönder'),
+   E('p',{class:'muted'},who.length?who.length+' oyuncu seçili: '+who.slice(0,6).map(r=>r.name).join(', ')+(who.length>6?' ve '+(who.length-6)+' kişi daha':''):'Listeden bir veya birkaç oyuncu seç.'),
+   E('div',{class:'give'},field('g','Elmas',GEMS,'En çok '+num(GEMS)),field('m','Oyun parası ($)',CASH,'En çok '+usd(CASH)),E('div',{},E('label',{class:'f',for:'gv_r'},'Neden'),pick,E('small',{class:'muted'},'Oyuncu bunu görür')),
+    E('button',{class:'btn',type:'button',disabled:!who.length||busy,onclick:()=>send(who)},busy?'Bekle…':'Gönder')))
+ }
+ function send(who){
+  const amount=(v,most,label)=>{const n=v===''?0:Number(v);if(!Number.isInteger(n)||n<0||n>most)throw new Error(label+' 0 ile '+num(most)+' arasında tam sayı olmalı.');return n};
+  let g,m;try{g=amount(form.g,GEMS,'Elmas');m=amount(form.m,CASH,'Oyun parası');if(!g&&!m)throw new Error('Elmas veya oyun parası yaz.')}catch(e){note=['err',e.message];draw();return}
+  const what=[g?num(g)+' elmas':'',m?usd(m)+' oyun parası':''].filter(Boolean).join(' ve ');
+  if(!confirm((who.length===1?who[0].name:who.length+' oyuncunun her birine')+(who.length===1?' adlı oyuncuya ':' ')+what+' gönderilsin mi?'))return;
+  run(async()=>{
+   const stamp=Date.now().toString(36),change={};
+   for(const r of who)change['grants/'+r.id+'/'+stamp+Math.random().toString(36).slice(2,8).padEnd(6,'0')]={g,m,r:form.r,t:{'.sv':'timestamp'}};
+   await db('PATCH','',{},change);form={g:'',m:'',r:0};picked.clear();await read();
+   note=['ok',(who.length===1?who[0].name+' için ':who.length+' oyuncu için ')+what+' gönderildi. Oyuncu oyunu açınca veya en geç birkaç dakika içinde hesabına geçer.']
+  })
+ }
+ function history(){
+  if(!gifts.length)return null;
+  const name=id=>rows.find(r=>r.id===id)?.name||'Listede olmayan oyuncu',body=E('tbody');
+  for(const x of gifts.slice(0,50))body.append(E('tr',{style:'cursor:default'},E('td',{class:'l'},new Date(x.t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})),E('td',{class:'l'},E('b',{},name(x.uid))),E('td',{},x.g?num(x.g):'—'),E('td',{},x.m?usd(x.m):'—'),E('td',{class:'l'},reasons[x.r]||reasons[0]),
+   E('td',{class:'l'},x.ok?E('span',{class:'tag ok'},'Alındı · '+ago(x.ok)):E('span',{class:'tag'},'Bekliyor'),x.ok?null:E('button',{class:'reset',type:'button',disabled:busy,onclick:()=>{if(confirm('Bu hediye geri alınsın mı? Oyuncu henüz almadı.'))run(async()=>{try{await db('DELETE','grants/'+x.uid+'/'+x.id);note=['info','Hediye geri alındı.']}catch(e){if(!e.denied)throw e;note=['info','Oyuncu bu hediyeyi az önce almış, geri alınamadı.']}const n=note;await read();note=n})}},'Geri al'))));
+  return E('div',{class:'box'},E('h2',{},'Gönderilen hediyeler'),E('div',{class:'scroll',style:'max-height:340px'},E('table',{class:'pl',style:'min-width:760px'},E('thead',{},E('tr',{},...['Tarih','Oyuncu','Elmas','Oyun parası','Neden','Durum'].map((t,i)=>E('th',{class:i===2||i===3?'':'l',style:'padding:11px 10px'},t)))),body)))
+ }
+ function loginBox(){
+  const mail=E('input',{type:'text',id:'pMail',autocomplete:'username',inputMode:'email'}),word=E('input',{type:'password',id:'pWord',autocomplete:'current-password'});
+  return E('form',{class:'login',onsubmit(e){e.preventDefault();const a=mail.value.trim(),b=word.value;if(!a||!b){note=['err','E-posta ve şifreyi yaz.'];draw();return}run(async()=>{await enter(a,b);await read()})}},E('h2',{style:'font-size:1.5rem'},'Oyuncu listesine giriş'),E('p',{},'Firebase\'de açtığın yönetici hesabıyla gir. Oyuncu bilgileri yalnızca bu hesaba açılır.'),E('label',{class:'f',for:'pMail'},'E-posta'),mail,E('label',{class:'f',for:'pWord'},'Şifre'),word,E('button',{class:'btn',type:'submit',disabled:busy,style:'margin-top:16px'},busy?'Bekle…':'Giriş yap'))
+ }
+ function draw(){
+  const box=$('people');if(!on)return;
+  const at=$('plScroll')?.scrollTop||0,left=$('plScroll')?.scrollLeft||0,typing=document.activeElement?.id==='plFind'?document.activeElement.selectionStart:-1,out=[];
+  if(note)out.push(E('div',{class:'msg '+note[0],role:'status'},note[1]));
+  if(!key()||!base())out.push(E('div',{class:'msg info'},'Oyuncu listesi Firebase bağlanınca açılır. Projedeki Firebase/KURULUM.md adımlarını bitir, sonra Ayarlar → Online kulüp bölümüne API_KEY ve DATABASE_URL değerlerini yazıp kaydet.'));
+  else if(!pass)out.push(loginBox());
+  else if(pass.stranger)out.push(E('div',{class:'box'},E('h2',{},'Bu hesap henüz yönetici değil'),E('p',{},'Firebase konsolu → Realtime Database → Veri sekmesinde admins adıyla bir satır aç. Altına aşağıdaki kimliği ekle, değerini true yap. Sonra Yenile\'ye bas.'),E('p',{},E('code',{},pass.uid)),E('div',{style:'display:flex;gap:10px;flex-wrap:wrap'},E('button',{class:'btn small',type:'button',onclick:()=>run(read)},busy?'Bekle…':'Yenile'),E('button',{class:'btn ghost small',type:'button',onclick:()=>{forget();draw()}},'Başka hesapla gir'))));
+  else{
+   const sum=k=>rows.reduce((n,r)=>n+r[k],0),day=rows.filter(r=>Date.now()-r.t<864e5).length;
+   out.push(E('div',{class:'cards'},...[['Oyuncu',num(rows.length)+(rows.length>=LIMIT?'+':'')],['Son 24 saatte oynayan',num(day)],['Satılan araç',num(sum('s'))],['Oyunculardaki elmas',num(sum('g'))]].map(([t,v])=>E('div',{},E('small',{},t),E('b',{},v)))));
+   out.push(E('div',{class:'find'},E('input',{type:'text',id:'plFind',value:find,placeholder:'Takma ad veya arkadaş kodu','aria-label':'Oyuncu ara',autocomplete:'off',oninput(){find=this.value;draw()},onkeydown(e){const c=find.trim().toUpperCase();if(e.key==='Enter'&&!shown().length&&/^[2-9A-HJKMNP-Z]{7}$/.test(c))run(()=>byCode(c))}}),E('button',{class:'btn ghost small',type:'button',onclick:()=>run(read)},busy?'Yükleniyor…':'Yenile'),E('button',{class:'btn ghost small',type:'button',onclick:()=>{forget();draw()}},'Listeden çık')));
+   out.push(rows.length?shown().length?table():E('div',{class:'msg info'},'Eşleşen oyuncu yok. Arkadaş kodunu tam yazıp Enter\'a basarsan bütün oyuncularda aranır.'):E('div',{class:'msg info'},'Henüz online kulübe katılan oyuncu yok.'));
+   out.push(E('p',{class:'muted',style:'margin:10px 0 22px'},'Oyunda Online → Katıl\'a dokunan oyuncular görünür. Para, gelir ve elmas oyuncunun telefonundan gelir, son görüldüğü andaki değerdir.'),giveBox(),history())
+  }
+  box.replaceChildren(...out.filter(Boolean));
+  if($('plScroll')){$('plScroll').scrollTop=at;$('plScroll').scrollLeft=left}
+  if(typing>=0&&$('plFind')){$('plFind').focus();$('plFind').setSelectionRange(typing,typing)}
+ }
+ function show(v){
+  on=v;$('people').classList.toggle('hidden',!v);$('form').classList.toggle('hidden',v);$('gameInfo').classList.toggle('hidden',v);$('bar').classList.toggle('hidden',v||$('editor').classList.contains('hidden'));$('alert')?.classList.toggle('hidden',v);
+  $('vSet').setAttribute('aria-pressed',String(!v));$('vPeople').setAttribute('aria-pressed',String(v));if(!v)return;
+  note=null;const old=kept();
+  if(!pass&&old&&key()&&base())run(async()=>{try{await renew(old)}catch(e){keep('');throw new Error('Yeniden giriş yapman gerekiyor.')}await read()});
+  else if(pass&&!pass.stranger)run(read);else draw()
+ }
+ function forget(){pass=null;rows=[];gifts=[];picked.clear();note=null;keep('')}
+ return {show,forget}
+})();
+$('vSet').onclick=()=>People.show(false);$('vPeople').onclick=()=>People.show(true);
 window.addEventListener('beforeunload',e=>{if(orig&&changes().length){e.preventDefault();e.returnValue=''}});
 let saved='';try{saved=localStorage.getItem('ms_admin_tok')||sessionStorage.getItem('ms_admin_tok')||''}catch(e){}
 if(saved){$('remember').checked=!!localStorage.getItem('ms_admin_tok');login(saved)}
