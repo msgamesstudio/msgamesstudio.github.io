@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-27T17:03:53.000Z",
+  "updatedAt": "2026-12-27T22:18:40.000Z",
   "ads": {
     "enabled": true,
-    "rewardedUnit": "",
-    "interstitialUnit": "",
+    "rewardedUnit": "ca-app-pub-2508781860844201/9863738373",
+    "interstitialUnit": "ca-app-pub-2508781860844201/5880619156",
     "breaksEnabled": true,
     "breakOnBuy": true,
     "breakOnSell": true,
