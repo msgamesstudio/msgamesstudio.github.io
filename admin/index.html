@@ -4,44 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Yönetim paneli · MS Games Studio</title>
+<title>Yönetim paneli · Serve Games</title>
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/studio.css">
 <style>
- body{background:#eef4fa}
  .panel{padding:36px 0 120px}
- .login{max-width:520px;background:#fff;border-radius:16px;padding:30px;border:2px solid #d7e3ef}
+ .login{max-width:520px;background:var(--card);border-radius:16px;padding:30px;border:2px solid var(--edge)}
  label.f{display:block;font-weight:800;margin:14px 0 6px}
- input[type=text],input[type=password],input[type=number],textarea{width:100%;padding:11px 12px;border:2px solid #cfdbe7;border-radius:10px;font:inherit;background:#fff}
+ input[type=text],input[type=password],input[type=number],textarea{width:100%;padding:11px 12px;border:2px solid var(--edge);border-radius:10px;font:inherit;background:var(--night);color:var(--cream)}
  textarea{min-height:84px;resize:vertical}
  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
- fieldset{border:0;background:#fff;border-radius:16px;padding:22px 24px 26px;margin:0 0 22px;border:2px solid #d7e3ef}
+ fieldset{border:0;background:var(--card);border-radius:16px;padding:22px 24px 26px;margin:0 0 22px;border:2px solid var(--edge)}
  legend{font-family:var(--f-display);font-weight:800;font-size:1.35rem;padding:0;float:left;width:100%;margin-bottom:4px}
  fieldset>p.muted{clear:both;margin-bottom:6px}
- fieldset.warn{border-color:#f2b8ad;background:#fff7f5}
+ fieldset.warn{border-color:var(--brick)}
  .fld{display:flex;flex-direction:column}
  .fld .row{display:flex;gap:8px;align-items:center}
  .fld .row input{flex:1}
- .fld small{color:var(--ink2);font-size:.88rem;line-height:1.4;margin-top:5px}
- .fld.changed input,.fld.changed textarea{border-color:#e2553f;background:#fff4f1}
- .reset{border:0;background:none;color:var(--brick-d);font-weight:800;cursor:pointer;font-size:.85rem;padding:4px}
+ .fld small{color:var(--soft);font-size:.88rem;line-height:1.4;margin-top:5px}
+ .fld.changed input,.fld.changed textarea{border-color:var(--line);background:#2e2a55}
+ .reset{border:0;background:none;color:var(--line);font-weight:800;cursor:pointer;font-size:.85rem;padding:4px}
  .chk{display:flex;gap:10px;align-items:center;font-weight:800;margin-top:6px}
  .chk input{width:22px;height:22px}
- .bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:14px 0;z-index:6}
+ .bar{position:fixed;left:0;right:0;bottom:0;background:#0f1031;color:#fff;padding:14px 0;z-index:6}
  .bar .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
  .msg{padding:12px 16px;border-radius:10px;font-weight:700;margin:14px 0}
  .msg.ok{background:#d9f5dc;color:#1f6b2a}.msg.err{background:#ffe1dc;color:#8a2416}.msg.info{background:#e3efff;color:#1d3f73}
  .hidden{display:none!important}
  .topline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
  .btn.small{padding:9px 14px;font-size:.92rem}
+ .games{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+ .games button{border:2px solid var(--edge);background:var(--card);color:var(--cream);border-radius:12px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
+ .games button[aria-pressed=true]{background:var(--line);border-color:var(--line);color:var(--dark)}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
- <a class="brand" href="../"><img src="../assets/logo.svg" alt="" width="34" height="34"><span>MS Games Studio</span></a>
- <nav class="nav"><a href="../">Siteye dön</a></nav>
+ <a class="brand" href="https://studioservegames.com/" aria-label="Serve Games ana sayfa">
+   <img src="../assets/serve.svg" alt="" width="24" height="33">
+   <span>Serve Games</span>
+  </a>
+ <nav class="nav"><a href="https://studioservegames.com/">Siteye dön</a></nav>
 </div></header>
 
 <main class="panel"><div class="wrap">
@@ -50,7 +55,7 @@
  <!-- login -->
  <section id="loginBox" class="login" style="padding:30px">
   <h2 style="font-size:1.5rem">Giriş</h2>
-  <p>Panel, ayarları GitHub'daki <code>config/buildingmanager.json</code> dosyasına kaydeder. Giriş için GitHub'da oluşturduğun erişim anahtarını (token) yapıştır. Anahtar sadece bu tarayıcıda kalır, başka hiçbir yere gönderilmez.</p>
+  <p>Panel, oyun ayarlarını GitHub'daki <code>config</code> klasörüne kaydeder. Giriş için GitHub'da oluşturduğun erişim anahtarını (token) yapıştır. Anahtar sadece bu tarayıcıda kalır, başka hiçbir yere gönderilmez.</p>
   <label class="f" for="tok">GitHub erişim anahtarı</label>
   <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
   <label class="chk"><input type="checkbox" id="remember"> Bu cihazda hatırla</label>
@@ -68,7 +73,8 @@
     <button class="btn ghost small" id="logoutBtn">Çıkış yap</button>
    </div>
   </div>
-  <div class="msg info">Kaydettiğin ayarlar oyunculara en geç 10–15 dakika içinde ulaşır. Oyun, ayarları her açılışta ve her 30 dakikada bir kontrol eder. Bu panel Building Manager 1.1 ve sonraki sürümlerde çalışır.</div>
+  <div class="games" id="games" role="group" aria-label="Oyun seç"></div>
+  <div class="msg info" id="gameInfo"></div>
   <div id="form"></div>
  </section>
 </div></main>
@@ -83,9 +89,9 @@
 
 <script>
 // ---- repository settings (change here if the organization or repo name changes) ----
-const OWNER='msgamesstudio', REPO='msgamesstudio.github.io', PATH='config/buildingmanager.json', BRANCH='main';
+const OWNER='msgamesstudio', REPO='msgamesstudio.github.io', BRANCH='main';
 
-const SECTIONS=[
+const BM_SECTIONS=[
  {id:'update',title:'Zorunlu güncelleme',warn:true,desc:'Oyuncu oyunu açtığında sürümünü buradaki numarayla karşılaştırır. Dikkatli kullan: en düşük sürümü App Store\'da henüz yayınlanmamış bir sürüme yükseltirsen kimse oyuna giremez.',fields:[
   {k:'minVersion',t:'version',l:'En düşük sürüm (zorunlu)',h:'Bundan eski sürümdeki oyuncular "Güncelleme gerekli" ekranını görür ve güncellemeden oynayamaz. Örnek: 1.1'},
   {k:'latestVersion',t:'version',l:'En yeni sürüm (öneri)',h:'Bundan eski sürümdeki oyunculara kapatılabilir bir "Yeni sürüm hazır" bildirimi gösterilir.'},
@@ -130,20 +136,60 @@ const SECTIONS=[
   {k:'text',t:'textarea',l:'Mesaj'}
  ]}
 ];
+const CD_SECTIONS=[
+ {id:'ads',title:'AdMob ve reklamlar',desc:'Oyunda yalnızca oyuncunun kendi isteğiyle açtığı ödüllü reklamlar var. Buradaki her şey App Store güncellemesi olmadan değişir. AdMob uygulama kimliği (~ işaretli olan) burada değildir, o uygulamanın içine gömülür.',fields:[
+  {k:'enabled',t:'bool',l:'Gerçek reklamlar açık'},
+  {k:'rewardedUnit',t:'unit',l:'Ödüllü reklam birimi kimliği',h:'AdMob → Reklam birimleri → Ödüllü. Örnek: ca-app-pub-2508781860844201/1234567890. Boşsa gerçek reklam çıkmaz, oyun 8 saniyelik kendi tanıtımını gösterir.'},
+  {k:'gemAdsPerDay',t:'num',int:true,l:'Elmas reklamı (oyun günü başına)',min:0,max:20,step:1,h:'Her biri 1 elmas verir.'},
+  {k:'gemAdsPerRealDay',t:'num',int:true,l:'Elmas reklamı (gerçek gün başına)',min:0,max:20,step:1,h:'Oyuncu oyun gününü art arda bitirse de bu sayıyı geçemez.'},
+  {k:'sponsorAdsPerDay',t:'num',int:true,l:'Sponsor reklamı (oyun günü başına)',min:0,max:20,step:1,h:'Oyun parası verir.'},
+  {k:'sponsorAdsPerDayVip',t:'num',int:true,l:'Sponsor reklamı, VIP oyuncular',min:5,max:20,step:1,h:'VIP paketinde 5 hak satılıyor, daha aza inemez.'},
+  {k:'towAdsPerDay',t:'num',int:true,l:'Reklamla araç getirme (oyun günü başına)',min:0,max:20,step:1}
+ ]},
+ {id:'online',title:'Online kulüp (Firebase)',desc:'Arkadaşlar, davet ve haftanın listesi. İki değer de Firebase konsolunda, Proje ayarları → iOS uygulaması → GoogleService-Info.plist dosyasının içindedir. Boşsa bu ekranlar oyunda görünmez.',fields:[
+  {k:'enabled',t:'bool',l:'Online kulüp açık'},
+  {k:'apiKey',t:'check',l:'API_KEY',re:'^AIza[0-9A-Za-z_-]{35}$',bad:'AIza ile başlar ve 39 karakterdir.'},
+  {k:'database',t:'check',l:'DATABASE_URL',re:'^https://[a-z0-9-]+\\.(firebaseio\\.com|[a-z0-9-]+\\.firebasedatabase\\.app)/?$',bad:'https:// ile başlar, firebasedatabase.app veya firebaseio.com ile biter.'},
+  {k:'weekPrize',t:'num',int:true,l:'Haftanın birincisine elmas',min:5,max:500,step:1}
+ ]},
+ {id:'gifts',title:'Küçük hediyeler (elmas)',desc:'0 yazarsan o hediye verilmez.',fields:[
+  {k:'share',t:'num',int:true,l:'Galerini paylaşma',min:0,max:100,step:1},
+  {k:'shareEveryDays',t:'num',int:true,l:'Paylaşım hediyesi kaç günde bir',min:1,max:30,step:1,h:'1 = her gün, 7 = haftada bir.'},
+  {k:'inviteHost',t:'num',int:true,l:'Davet edene',min:0,max:100,step:1,h:'Gelen oyuncu 3. seviyeye ulaşınca. Bir oyuncu en çok 20 davetten alır.'},
+  {k:'inviteGuest',t:'num',int:true,l:'Davetle gelene',min:0,max:100,step:1},
+  {k:'visitPage',t:'num',int:true,l:'Sosyal sayfa ziyareti',min:0,max:100,step:1,h:'Her sayfa için bir kez.'}
+ ]},
+ {id:'links',title:'Sosyal sayfalar ve bağlantılar',desc:'Boş bıraktığın sosyal sayfa oyunda görünmez.',fields:[
+  {k:'instagram',t:'check',l:'Instagram',re:'^https://(www\\.)?instagram\\.com/\\S+$',bad:'https://www.instagram.com/ ile başlamalı.'},
+  {k:'facebook',t:'check',l:'Facebook',re:'^https://(www\\.)?facebook\\.com/\\S+$',bad:'https://www.facebook.com/ ile başlamalı.'},
+  {k:'x',t:'check',l:'X (Twitter)',re:'^https://(x|twitter)\\.com/\\S+$',bad:'https://x.com/ ile başlamalı.'},
+  {k:'tiktok',t:'check',l:'TikTok',re:'^https://(www\\.)?tiktok\\.com/\\S+$',bad:'https://www.tiktok.com/ ile başlamalı.'},
+  {k:'share',t:'check',l:'Paylaşım bağlantısı',re:'^https://[^/\\s]+\\.[^/\\s]+(/\\S*)?$',bad:'https:// ile başlayan bir adres olmalı.',h:'Oyuncu galerisini paylaşınca eklenen adres. Oyun yayına girince App Store adresini yaz.'},
+  {k:'privacy',t:'check',need:true,l:'Gizlilik politikası adresi',re:'^https://[^/\\s]+\\.[^/\\s]+(/\\S*)?$',bad:'https:// ile başlayan bir adres olmalı.',h:'Site adresi değişirse buradan değiştir. Boş bırakılamaz.'},
+  {k:'support',t:'check',need:true,l:'Destek sayfası adresi',re:'^https://[^/\\s]+\\.[^/\\s]+(/\\S*)?$',bad:'https:// ile başlayan bir adres olmalı.',h:'Boş bırakılamaz.'}
+ ]}
+];
+const GAMES={
+ bm:{name:'Building Manager',path:'config/buildingmanager.json',sections:BM_SECTIONS,info:'Kaydettiğin ayarlar oyunculara en geç 10–15 dakika içinde ulaşır. Oyun, ayarları her açılışta ve her 30 dakikada bir kontrol eder. Building Manager 1.1 ve sonraki sürümlerde çalışır.'},
+ cd:{name:'Car Dealer 3D',path:'config/cardealer.json',sections:CD_SECTIONS,info:'Kaydettiğin ayarlar oyunculara en geç 10–15 dakika içinde ulaşır. Oyun, ayarları açılışta ve sonrasında en sık 30 dakikada bir kontrol eder. İnternet yoksa son bilinen ayarlar geçerlidir.'}
+};
+let game='bm',SECTIONS=BM_SECTIONS;
+try{if(GAMES[localStorage.getItem('ms_admin_game')])game=localStorage.getItem('ms_admin_game')}catch(e){}
+SECTIONS=GAMES[game].sections;
 
 const $=id=>document.getElementById(id);
 let token='',sha='',orig=null,cur=null;
 
 function b64dec(s){const bin=atob(s.replace(/\n/g,''));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
 function b64enc(str){const bytes=new TextEncoder().encode(str);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
-function api(method,body){return fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`+(method==='GET'?`?ref=${BRANCH}&t=${Date.now()}`:''),{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined})}
+function api(method,body){return fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${GAMES[game].path}`+(method==='GET'?`?ref=${BRANCH}&t=${Date.now()}`:''),{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined})}
 function msg(el,type,text){el.innerHTML='<div class="msg '+type+'"></div>';el.firstChild.textContent=text}
 function verOk(v){return /^\d+(\.\d+){0,2}$/.test(String(v).trim())}
 
 async function load(){
  const r=await api('GET');
  if(r.status===401||r.status===403)throw new Error('Anahtar geçersiz ya da bu depoya yazma izni yok. GitHub\'da anahtarın "Contents: Read and write" iznine sahip olduğunu kontrol et.');
- if(r.status===404)throw new Error(`Ayar dosyası bulunamadı: ${OWNER}/${REPO}/${PATH}. Depo adını ve dosyanın yüklendiğini kontrol et.`);
+ if(r.status===404)throw new Error(`Ayar dosyası bulunamadı: ${OWNER}/${REPO}/${GAMES[game].path}. Depo adını ve dosyanın yüklendiğini kontrol et.`);
  if(!r.ok)throw new Error('GitHub yanıt vermedi (hata '+r.status+'). Biraz sonra tekrar dene.');
  const j=await r.json();sha=j.sha;orig=JSON.parse(b64dec(j.content));cur=JSON.parse(JSON.stringify(orig));
  $('meta').textContent='Son kayıt: '+(orig.updatedAt?new Date(orig.updatedAt).toLocaleString('tr-TR'):'bilinmiyor');
@@ -151,6 +197,9 @@ async function load(){
 }
 
 function render(){
+ const gs=$('games');gs.innerHTML='';
+ for(const k in GAMES){const b=document.createElement('button');b.type='button';b.textContent=GAMES[k].name;b.setAttribute('aria-pressed',String(k===game));b.onclick=()=>pickGame(k);gs.appendChild(b)}
+ $('gameInfo').textContent=GAMES[game].info;
  const f=$('form');f.innerHTML='';
  for(const s of SECTIONS){
   const fs=document.createElement('fieldset');if(s.warn)fs.className='warn';
@@ -171,7 +220,7 @@ function render(){
     if(d.h)box.querySelector('small').textContent=d.h+(d.t==='num'?` · izin verilen: ${d.min}–${d.max}`:'');
     if(tag==='input'){inp.type=d.t==='num'?'number':'text';if(d.t==='num'){inp.min=d.min;inp.max=d.max;inp.step=d.step;inp.inputMode='decimal'}}
     inp.value=v??'';
-    inp.oninput=()=>{cur[s.id][d.k]=d.t==='num'?(inp.value===''?'':Number(inp.value)):inp.value;mark()};
+    inp.oninput=()=>{cur[s.id][d.k]=d.t==='num'?(inp.value===''?'':Number(inp.value)):d.t==='unit'||d.t==='check'?inp.value.trim():inp.value;mark()};
     box.querySelector('.reset').onclick=()=>{cur[s.id][d.k]=orig[s.id][d.k];inp.value=orig[s.id][d.k]??'';mark()};
    }
    g.appendChild(box);
@@ -181,6 +230,13 @@ function render(){
  mark();
 }
 
+async function pickGame(k){
+ if(k===game)return;
+ if(changes().length&&!confirm('Kaydedilmemiş değişiklikler silinecek. Devam edilsin mi?'))return;
+ const old=game;game=k;SECTIONS=GAMES[k].sections;const a=$('alert');if(a)a.remove();
+ try{await load();try{localStorage.setItem('ms_admin_game',k)}catch(e){}}
+ catch(e){game=old;SECTIONS=GAMES[old].sections;alertBox('err',e.message)}
+}
 function changes(){const out=[];for(const s of SECTIONS)for(const d of s.fields){if(JSON.stringify(cur[s.id][d.k])!==JSON.stringify(orig[s.id][d.k]))out.push({s,d})}return out}
 function mark(){
  const ch=changes();const ids=new Set(ch.map(c=>c.s.id+'.'+c.d.k));
@@ -193,6 +249,10 @@ function validate(){
  for(const s of SECTIONS)for(const d of s.fields){
   const v=cur[s.id][d.k];
   if(d.t==='num'&&(v===''||isNaN(v)||v<d.min||v>d.max))return `"${d.l}" ${d.min} ile ${d.max} arasında olmalı.`;
+  if(d.t==='num'&&d.int&&!Number.isInteger(v))return `"${d.l}" tam sayı olmalı.`;
+  if(d.t==='unit'&&v&&!/^ca-app-pub-2508781860844201\/\d{10}$/.test(v))return `"${d.l}" ca-app-pub-2508781860844201/ ile başlamalı ve 10 rakamla bitmeli. İçinde ~ olan kimlik uygulama kimliğidir, buraya yazılmaz.`;
+  if(d.need&&!v)return `"${d.l}" boş bırakılamaz.`;
+  if(d.t==='check'&&v&&!new RegExp(d.re).test(v))return `"${d.l}" geçerli değil: ${d.bad}`;
   if(d.t==='version'&&!verOk(v))return `"${d.l}" 1.1 veya 1.2.3 biçiminde olmalı.`;
  }
  return '';
@@ -202,11 +262,11 @@ function cmpVer(a,b){const x=String(a).split('.').map(Number),y=String(b).split(
 async function save(){
  const err=validate();const box=document.createElement('div');
  if(err){alertBox('err',err);return}
- if(cmpVer(cur.update.minVersion,orig.update.minVersion)>0&&!confirm(`En düşük sürümü ${cur.update.minVersion} yapıyorsun. ${cur.update.minVersion} sürümü App Store'da yayında değilse kimse oyuna giremez. Devam edilsin mi?`))return;
+ if(cur.update&&cmpVer(cur.update.minVersion,orig.update.minVersion)>0&&!confirm(`En düşük sürümü ${cur.update.minVersion} yapıyorsun. ${cur.update.minVersion} sürümü App Store'da yayında değilse kimse oyuna giremez. Devam edilsin mi?`))return;
  cur.updatedAt=new Date().toISOString();
  $('saveBtn').disabled=true;$('saveBtn').textContent='Kaydediliyor…';
  try{
-  const r=await api('PUT',{message:'Panel: Building Manager ayarları güncellendi',content:b64enc(JSON.stringify(cur,null,2)+'\n'),sha,branch:BRANCH});
+  const r=await api('PUT',{message:'Panel: '+GAMES[game].name+' ayarları güncellendi',content:b64enc(JSON.stringify(cur,null,2)+'\n'),sha,branch:BRANCH});
   if(r.status===409)throw new Error('Dosya bu arada başka bir yerden değişmiş. "Yeniden yükle"ye basıp değişikliklerini tekrar yap.');
   if(!r.ok)throw new Error('Kaydedilemedi (hata '+r.status+'). Anahtarın yazma izni olduğunu kontrol et.');
   const j=await r.json();sha=j.content.sha;orig=JSON.parse(JSON.stringify(cur));

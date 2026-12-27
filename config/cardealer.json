@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-27T12:00:00.000Z",
+  "ads": {
+    "enabled": true,
+    "rewardedUnit": "",
+    "gemAdsPerDay": 2,
+    "gemAdsPerRealDay": 10,
+    "sponsorAdsPerDay": 3,
+    "sponsorAdsPerDayVip": 5,
+    "towAdsPerDay": 2
+  },
+  "online": {
+    "enabled": true,
+    "apiKey": "",
+    "database": "",
+    "weekPrize": 50
+  },
+  "links": {
+    "instagram": "https://www.instagram.com/msgames.studio/",
+    "facebook": "",
+    "x": "",
+    "tiktok": "",
+    "share": "https://studioservegames.com/",
+    "privacy": "https://studioservegames.com/car-dealer/gizlilik/",
+    "support": "https://studioservegames.com/destek/"
+  },
+  "gifts": {
+    "share": 15,
+    "shareEveryDays": 1,
+    "inviteHost": 15,
+    "inviteGuest": 10,
+    "visitPage": 10
+  }
+}
