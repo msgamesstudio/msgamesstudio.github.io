@@ -31,7 +31,8 @@
     "enabled": true,
     "apiKey": "AIzaSyCwfLS_DKFkHImNKNdG-PSzs-sMSvr0bTk",
     "database": "https://car-dealer-aa716-default-rtdb.europe-west1.firebasedatabase.app",
-    "weekPrize": 100
+    "weekPrize": 100,
+    "leagueRise": 10
   },
   "links": {
     "instagram": "https://www.instagram.com/msgames.studio/",
