@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-26T10:02:49.000Z",
+  "updatedAt": "2026-12-27T16:07:49.000Z",
   "update": {
     "minVersion": "1.0",
     "latestVersion": "1.3",
@@ -31,12 +31,12 @@
   },
   "ads": {
     "interstitialEnabled": true,
-    "firstAdLevel": 3,
-    "firstAdMinutes": 2,
-    "minGapMinutes": 4,
-    "afterRewardedMinutes": 5,
-    "maxPerHour": 4,
-    "everyBuilds": 5
+    "firstAdLevel": 2,
+    "firstAdMinutes": 1,
+    "minGapMinutes": 3,
+    "afterRewardedMinutes": 3,
+    "maxPerHour": 8,
+    "everyBuilds": 2
   },
   "announcement": {
     "enabled": false,
