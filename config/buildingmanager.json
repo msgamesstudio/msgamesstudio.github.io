@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-28T11:07:06.000Z",
+  "updatedAt": "2026-12-28T11:16:26.000Z",
   "update": {
     "minVersion": "1.0",
     "latestVersion": "1.3",
@@ -22,7 +22,8 @@
     "offlineMin": 90,
     "offlineAdMin": 180,
     "adSkipMin": 15,
-    "adSkipMax": 5
+    "adSkipMax": 5,
+    "utilMul": 1.3
   },
   "gemPrices": {
     "speedupMul": 1,
