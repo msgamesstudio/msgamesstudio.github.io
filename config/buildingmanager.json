@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-28T11:16:26.000Z",
+  "updatedAt": "2026-12-28T21:51:17.803Z",
   "update": {
     "minVersion": "1.0",
     "latestVersion": "1.3",
@@ -10,15 +10,15 @@
     "appStoreUrl": "https://apps.apple.com/app/id6847835728"
   },
   "economy": {
-    "incomeMul": 1,
+    "incomeMul": 1.5,
     "costMul": 1,
     "xpMul": 1,
     "buildTimeMul": 0.25,
     "levelCoinsMul": 1,
     "startCoins": 2000,
     "startGems": 10,
-    "levelGemsEarly": 3,
-    "levelGemsLate": 2,
+    "levelGemsEarly": 5,
+    "levelGemsLate": 5,
     "offlineMin": 90,
     "offlineAdMin": 180,
     "adSkipMin": 15,
