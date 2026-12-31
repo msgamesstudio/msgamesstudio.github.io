@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="game-build" content="2">
+<meta name="game-build" content="4">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Oto Galerim · 1.46</title>
@@ -1778,6 +1778,17 @@ html,body{background:var(--page);color:var(--txt)}
 .onNote{margin:8px 2px 12px}.onHint{margin:8px 2px 0;font-size:13px;color:var(--sub)}
 #dialog .onTabs{margin:0 0 10px}
 .onHead.onThree{grid-template-columns:repeat(3,1fr)}
+/* Live race */
+.onRow.onLive{margin:0 0 10px;background:var(--s1);box-shadow:inset 0 0 0 2px var(--accline)}
+.onRow.onLive>svg{width:26px;height:26px;flex:none;color:var(--acc)}
+.onRow.onLive small{display:block;white-space:normal}
+#dialog .duelBox{width:min(520px,100%)}
+.duTitle{text-align:center;margin:4px 0 6px}.duMid{text-align:center}
+.duWait{display:flex;justify-content:center;gap:9px;margin:14px 0 12px}
+.duWait i{width:13px;height:13px;border-radius:50%;background:var(--acc);animation:duBeat 1s ease-in-out infinite}
+.duWait i:nth-child(2){animation-delay:.16s}.duWait i:nth-child(3){animation-delay:.32s}
+@keyframes duBeat{0%,70%,100%{transform:scale(.55);opacity:.45}35%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.duWait i{animation:none}}
 .onList.onMine{margin-bottom:12px}
 #dialog .playersBox .onList+button{margin-top:8px}
 .playersBox .onRow{padding-right:14px}
@@ -2274,16 +2285,16 @@ const DayTime=(()=>{
 "use strict";
 const shops=[
 ['Galeri','building','Park yerleri',[],[]],
-['Tamirhane','wrench','Onarım indirimi',[150000,680000,1550000],['Kapalı','%40','%58','%72']],
+['Tamirhane','wrench','Onarım indirimi',[150000,680000,1550000],['Kapalı','%26','%40','%52']],
 ['Oto yıkama','drop','Yıkama indirimi',[75000,340000,950000],['Kapalı','%60','%80','%100']],
-['Lastikçi','car','Lastik satış geliri',[250000,790000,1400000],['Kapalı','$224 / gün','$504 / gün','$1,008 / gün']]
+['Lastikçi','car','Lastik satış geliri',[250000,790000,1400000],['Kapalı','$156 / gün','$352 / gün','$700 / gün']]
 ];
 const mods=[['Motor yazılımı','engine','Güç',.047,.11],['Turbo kiti','gauge','Güç',.073,.18],['Yarış lastiği','car','Yol tutuşu',.031,.09],['Hafifletme','bolt','Ağırlık',.044,-.05]];
 const missions=[
 ['İlk dokunuş','Aracını yıkat.','wash',1,15000],['Usta işi','Bir aracı tamir ettir.','fix',1,25000],['İlk takas','Bir araç satın al.','buy',1,40000],['Marş!','İlk drag yarışını tamamla.','race',1,35000],['İlk kazanç','Bir aracı sat.','sell',1,45000],['Daha güçlü','Üç modifiye uygula.','mod',3,60000],['Hafta sonu','Oto pazarından araç al.','market',1,55000],['Kendi işin','Üç tesis yatırımı yap.','invest',3,120000],['Pist kurdu','Beş yarış kazan.','wins',5,150000],['Tüccar','On araç sat.','sell',10,320000],['Koleksiyoncu','Bir X sınıfı araç al.','exotic',1,1000000],['Şampiyon','Elit kupayı kazan.','elite',1,750000]
 ];
-const leagues=[['Mahalle Kupası',0,28000,17.9,0],['Sahil Serisi',21000,95000,14.1,3],['Gece Ligi',70000,260000,11.9,5],['Elit Kupa',175000,685000,10.15,8],
- ['Işık Sprinti',0,15500,10.25,2],['Vites Ustası',10500,52500,11.9,10]];
+const leagues=[['Mahalle Kupası',0,20000,17.9,0],['Sahil Serisi',21000,64000,14.1,3],['Gece Ligi',70000,170000,11.9,5],['Elit Kupa',175000,400000,10.15,8],
+ ['Işık Sprinti',0,11000,10.25,2],['Vites Ustası',10500,35000,11.9,10]];
 const raceLength=i=>i===4?201:402;
 const raceRule=i=>i===4?'Yeşili bekle. Erken gaz verirsen kalkış 0,8 sn gecikir.':i===5?'60 km/sa hızla 2. viteste başla. Rakibi geç ve en az 2 mükemmel vites yap.':'Gazı basılı tut, yeşil aralıkta vites yükselt.';
 // Share of the rev range that counts as a perfect shift. The gauge draws exactly this band.
@@ -2345,14 +2356,14 @@ const careerProgress=()=>level()>=100?100:levelHave()/levelNeed()*100;
 const xpRate=()=>{const n=level();return n<3?1:n<6?.45:n<12?.28:n<25?.18:.12};
 function gainExperience(amount){if(amount>0&&level()<100)S.xp=Math.min(24250,S.xp+Math.max(1,Math.round(amount*xpRate())))}
 const power=c=>Math.round(model(c).hp*(1+c.mods[0]*.11+c.mods[1]*.18)),weight=c=>Math.round(model(c).kg*(1-c.mods[3]*.05)),grip=c=>(1+c.mods[2]*.09)*weatherGrip(c);
-const income=()=>decorIncome()+chargeIncome()+partsIncome()+gasProfit()+till().revenue+spaceIncome()+[0,3100,8300,18800][S.shop[1]]+[0,1500,4200,11900][S.shop[2]]+[0,5600,12600,25200][S.shop[3]];
+const income=()=>decorIncome()+chargeIncome()+partsIncome()+gasProfit()+till().revenue+spaceIncome()+[0,2200,5800,13000][S.shop[1]]+[0,1000,2900,8300][S.shop[2]]+[0,3900,8800,17500][S.shop[3]];
 function modCost(c,i,l=c.mods[i]){return round(model(c).base*mods[i][3]*(1+.65*l)*(1-S.shop[1]*.055))}
 function baseValue(c){let upgrades=0;c.mods.forEach((n,i)=>{for(let l=0;l<n;l++)upgrades+=round(model(c).base*mods[i][3]*(1+.65*l))});
 return round(model(c).base*(1-Math.min(.29,c.km/780000)-.0059*(100-c.health)-.0011*(100-c.clean)+Math.min(.065,.013*c.wins))+upgrades*.82)}
 const value=c=>Math.max(100,baseValue(c)-wreckLoss(c)-round((c.fault?.cost||0)*1.18));
-const shopFactor=()=>[1,.60,.42,.28][S.shop[1]]*(working(0)?.8:1);
+const shopFactor=()=>[1,.74,.60,.48][S.shop[1]]*(working(0)?.8:1);
 const faultBill=c=>round((c.fault?.cost||0)*shopFactor());
-const repair=c=>round(model(c).base*.0039*(100-c.health)*shopFactor())+faultBill(c);
+const repair=c=>round(model(c).base*.0045*(100-c.health)*shopFactor())+faultBill(c);
 const washing=c=>c.clean===100?0:round(Math.max(600,(100-c.clean)*model(c).base*.00021)*[1,.4,.2,0][S.shop[2]]*(working(1)?.5:1));
 // Diamond prices for saving time. Cosmetics keep their own price lists.
 const gemCost={now:75,service:15,listings:30,retry:20,ticket:50,promo:50};
@@ -2364,6 +2375,10 @@ function invest(i){if(!shops[i]||shopLocked(i))return false;if(i===0)return expa
 function ready(i){return (S.stats[missions[i][2]]||0)>=missions[i][3]&&!S.claimed.includes(i)&&missionOpen(i)}
 function claim(i){if(!ready(i))return;transact(missions[i][4],missions[i][0],25);S.claimed.push(i);for(let k=0;k<(missions[i][5]||1);k++)earnGem();save()}
 // The first daily victory in each league pays full prize. Never discount the entry portion.
+// Two more victories a day pay a quarter of the gain. After that the entry comes back and the race is for the record.
+const cupExtras=2,extrasLeft=()=>Math.max(0,cupExtras-(S.cupMore?.day===S.day?S.cupMore.n:0));
+const cupAgain=(fee,prize)=>fee+(extrasLeft()?round((prize-fee)/4):0);
+function cupWon(i){if(wonToday(i))S.cupMore={day:S.day,n:(S.cupMore?.day===S.day?S.cupMore.n:0)+1};S.cupDays??=[];S.cupDays[i]=S.day}
 function wonToday(i){return S.cupDays?.[i]===S.day}
 // Rivals are built around the player's own car: same power class, same weather, a fair driver.
 // Upgrades and good shifts are therefore a real advantage. Higher cups bring tuned rivals.
@@ -2386,7 +2401,7 @@ function matchRival(i,c=current()){
 function cupOffer(i){
  const [name,fee,prize,pace,bot]=leagues[i],again=wonToday(i),c=current();
  const time=c?matchTime(c,i)*(1+rivalSkill[i][1]-(again?.01:0)):pace;
- return [name,fee,again?fee+round((prize-fee)/3):prize,time,c?matchRival(i,c):bot]
+ return [name,fee,again?cupAgain(fee,prize):prize,time,c?matchRival(i,c):bot]
 }
 
 </script>
@@ -2421,9 +2436,9 @@ function wreckAds(taken,refresh){
   c.key=(refresh?'x'+refresh+'k':'k')+id;c.day=S.day;c.paint=paints[Math.floor(rand()*paints.length)];
   const base=model(c).base,sound=baseValue({...c,health:100,clean:100});
   const work=base*.00325*(100-c.health)+c.wreck.reduce((s,p)=>s+listPart(c,p),0);
-  // At most 66 per cent of what the same car costs in one piece.
+  // At most 72 per cent of what the same car costs in one piece.
   const whole=baseValue({...c,health:75,clean:60});
-  c.ask=tidyPrice(Math.min(whole*.66,Math.max(base*.1,sound*(.76+rand()*.07)-work)));
+  c.ask=tidyPrice(Math.min(whole*.72,Math.max(base*.1,sound*(.80+rand()*.06)-work)));
   return c
  });
  // Here too the weaker car is the cheaper one.
@@ -5120,10 +5135,12 @@ function freshListings(){
 function demand(c){return ((S.day*13+c.id*3+Math.floor(S.day/4))%5)-2}
 function demandLabel(c){const n=demand(c);return S.legacyDay===S.day?'Sabit':tired()?'Doygun':n<=-1?'Durgun':n>=1?'Canlı':'Dengeli'}
 // Asking prices and first offers end in round figures.
+// Buyers of dearer cars bargain harder. Cheap cars keep their full margin, so the start stays gentle.
+const dearCut=c=>Math.min(.045,Math.max(0,Math.log2(value(c)/600000))*.012);
 const tidyPrice=n=>{const step=n<500000?2500:n<2500000?12500:n<10000000?25000:125000;return Math.round(n/step)*step};
 function opening(c){
  if(S.legacyDay!==S.day){
-  const rate=(S.v18Day===S.day?.948:.92)+Math.min(.018,level()*.002)+S.shop[0]*.004+Math.min(.012,S.rep*.0015)+demand(c)*.012+evBonus(c)-tired()+(promoOn()?promoGain:0);
+  const rate=(S.v18Day===S.day?.948:.92)+Math.min(.018,level()*.002)+S.shop[0]*.004+Math.min(.012,S.rep*.0015)+demand(c)*.012+evBonus(c)-tired()-dearCut(c)+(promoOn()?promoGain:0);
   return tidyPrice(value(c)*rate*keepsake(c))
  }
  const rate=.952+Math.min(.048,level()*.004)+S.shop[0]*.009+Math.min(.02,S.rep*.002)+((S.day*17+c.id*11)%9)*.005;
@@ -5246,7 +5263,7 @@ function deliver(c,o){if(carWork(c))return false;
  return true
 }
 // Rent grows with the career and the hall, insurance with the cars on show. The first three days are free.
-const rent=()=>S.day<4?0:round(1500+1300*level()+5000*hallStage()+S.stock.reduce((n,c)=>n+value(c),0)*.003);
+const rent=()=>S.day<4?0:round(2000+1900*level()+7500*hallStage()+S.stock.reduce((n,c)=>n+value(c),0)*.003);
 function stockExpense(){
  const fees=rent()+S.stock.reduce((sum,c)=>sum+(S.day-(c.arrival||1)>=4?Math.min(2000,round(model(c).base*.001)):0),0);
  return Math.min(fees,S.cash+income()+accountsBonus())
@@ -5513,9 +5530,9 @@ function makePhotoStage(scene){
 let inLot=true;
 missions.push(['Mahallenin ustası','Üç servis müşterisini uğurla.','guests',3,18000]);
 const guestTypes=[
- {title:'Tamir',icon:'wrench',tasks:['Fren ayarı','Yağ değişimi','Far onarımı'],pay:4900,seconds:36},
- {title:'Yıkama',icon:'drop',tasks:['Köpüklü yıkama','İç temizlik','Hızlı cila'],pay:2500,seconds:20},
- {title:'Lastikçi',icon:'car',tasks:['Balans ayarı','Lastik değişimi','Patlak onarımı'],pay:6500,seconds:32}
+ {title:'Tamir',icon:'wrench',tasks:['Fren ayarı','Yağ değişimi','Far onarımı'],pay:3400,seconds:36},
+ {title:'Yıkama',icon:'drop',tasks:['Köpüklü yıkama','İç temizlik','Hızlı cila'],pay:1800,seconds:20},
+ {title:'Lastikçi',icon:'car',tasks:['Balans ayarı','Lastik değişimi','Patlak onarımı'],pay:4500,seconds:32}
 ];
 function guest(id){
  const i=stationKind(id);
@@ -8491,11 +8508,12 @@ function playExhaust(n){
 function startRace(c,l,foe=null){
 const distance=raceLength(l),sprint=l===4,rolling=l===5;
 let jumped=false,reaction=null;
-const [title,entry,prize,pace,botID]=foe?[foe.solo?'Süre turu':'Online yarış',0,foe.prize,foe.cs/100,foe.car]:cupOffer(l),r=drivetrain(c),rival=models[!foe&&botID===c.id?Math.max(0,c.id-1)+(c.id===0?1:0):botID],rivalName=foe?foe.name:rival.name;
+const [title,entry,prize,pace,botID]=foe?[foe.solo?'Süre turu':foe.live?'Canlı yarış':'Online yarış',0,foe.prize,foe.cs/100,foe.car]:cupOffer(l),r=drivetrain(c),rival=models[!foe&&botID===c.id?Math.max(0,c.id-1)+(c.id===0?1:0):botID],rivalName=foe?foe.name:rival.name;
 if(!Studio.init()){toast('Yarış için WebGL etkin olmalı.');return}
 if((foe?isWreck(c):!cupOpen(l,c))||current()!==c||page!=='race'||dialog||!$('track').hidden)return;
 if(rolling){r.gear=2;r.speed=60/3.6;r.rpm=60/limits[2]}
-const botTime=foe?pace:pace*(1+(Math.random()-.5)*.02);
+let botTime=foe?pace:pace*(1+(Math.random()-.5)*.02);
+const live=foe?.live||null;
 const screen=$('track');screen.innerHTML='<div class="sky"></div><div id="renderer"></div><div class="trackTop"><div><small>'+distance+' M · '+forecast().label.toLocaleUpperCase("tr-TR")+'</small><b>'+title+'</b></div><div class="meters"><label>'+model(c).name+' · Sen <span id="meters">0 m</span></label>'+bar(0,'green')+'<label>'+rivalName+'<span id="other">0 m</span></label>'+bar(0)+'</div><div class="raceTools"><button class="square" id="camMode" title="Kamera değiştir" aria-label="Kamera değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg><span id="camTitle">YAN</span></button><button class="square" id="leave" aria-label="Yarıştan çık">'+icon('close')+'</button></div></div><div class="raceZoom"><button class="square" id="trackIn" aria-label="Yakınlaştır">'+icon("plus")+'</button><button class="square" id="trackOut" aria-label="Uzaklaştır">'+icon("minus")+'</button></div><div class="lights"><span id="light"></span><b id="hint"></b></div><div class="raceHud"><button id="shift" aria-label="Vites yükselt">'+icon('tune')+'<b>VİTES +</b><small class="keyboard">BOŞLUK</small><small class="touch">DOKUN</small></button><div class="dash"><div><b id="gear">'+r.gear+'</b><span class="speed" id="kmh">0</span> km/sa</div><div class="rpm"><span id="rpm"></span><i></i><em style="left:'+shiftZone[0]*100+'%;width:'+(shiftZone[1]-shiftZone[0])*100+'%"></em><b id="needle"></b></div><small id="timer">0.000 sn</small></div><button id="gas" aria-label="Gaz">'+icon('gauge')+'<b>GAZ</b><small>BASILI TUT</small></button></div>';
 screen.hidden=false;$('game').hidden=true;
 let renderer;
@@ -8523,28 +8541,46 @@ const bars=screen.querySelectorAll('.meters i');
 function back(){renderer.dispose();screen.hidden=true;screen.innerHTML='';$('game').hidden=false;go('race');if(foe)Online.open()}
 function finish(quit=false){
 if(!running)return; running=false;cancelAnimationFrame(frame);motor?.stop();Mix.race(false);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',freeze);document.removeEventListener('visibilitychange',pause);
-if(quit){back();return}
-const done=r.pos>=distance,qualified=!rolling||r.perfect>=2,win=done&&qualified&&r.t<botTime;
+if(quit){if(live){live.quit();Duel.done()}back();return}
+const done=r.pos>=distance;
+if(!live){conclude(done);return}
+// A live race ends when both lanes have reported. The other result may still be on its way.
+for(const k of ['.raceHud','.lights','.trackTop','.raceZoom'])screen.querySelector(k).hidden=true;
+const waitBox=document.createElement('div');waitBox.className='finish';
+waitBox.innerHTML='<div class="box"><small>CANLI YARIŞ</small><h2>'+(done?r.t.toFixed(3)+' sn':'Süre doldu')+'</h2><p>Rakibinin sonucu bekleniyor…</p></div>';screen.append(waitBox);
+const end=o=>{waitBox.remove();Duel.done();if(!screen.hidden)conclude(done,o)};
+live.settle(done?Math.max(1,Math.round(r.t*100)):0).then(end,()=>end({offline:true}))
+}
+function conclude(done,o=null){
+const qualified=!rolling||r.perfect>=2;let win=done&&qualified&&r.t<botTime,rivalTime=botTime.toFixed(foe?2:3)+' sn';
+// o: what the other lane of a live race did. cs its time, 0 or left when it did not finish, empty when it never moved.
+const idle=!!o&&(o.offline||(o.empty&&!(o.cs>0)));
+if(o){
+ const mine=Math.max(1,Math.round(r.t*100));
+ if(o.cs>0){botTime=o.cs/100;rivalTime=botTime.toFixed(2)+' sn';win=done&&(mine<o.cs||mine===o.cs&&live.leads)}
+ else{win=done&&!idle&&!o.lost&&(o.cs===0||!!o.left);rivalTime=o.offline||o.lost?'—':o.empty?'Başlamadı':'Bitiremedi'}
+}
 if(done&&qualified&&(!raceRecord(l)||r.t<raceRecord(l))){
  if(l<4)S.best=r.t;else{S.modeBest??={};S.modeBest[l]=r.t}
 }
 const check=sprint?row('clock',jumped?'Erken kalkış':'Tepki',jumped?'+0,8 sn':reaction==null?'—':reaction.toFixed(3)+' sn'):rolling?row('gauge','Vites hedefi',Math.min(2,r.perfect)+' / 2'):'';
 if(done){count('race');c.km+=2;c.clean=Math.max(0,c.clean-7);c.health=Math.max(12,c.health-2)}
-if(win){haptic('win');count('wins');if(l===3)count('elite');c.wins++;const again=!!foe||wonToday(l);if(!foe){S.cupDays??=[];S.cupDays[l]=S.day}transact(prize,title,again?20:60);Mix.fanfare();Mix.crowd(true)}else{if(done)gainExperience(15);Mix.sad()}
-const online=foe&&done?Online.finish(c,foe,r.t,win):null;
+if(win){haptic('win');count('wins');if(l===3)count('elite');c.wins++;const again=!!foe||wonToday(l);if(!foe)cupWon(l);if(prize)transact(prize,title,again?20:60);else gainExperience(20);Mix.fanfare();Mix.crowd(true)}else{if(done)gainExperience(15);if(!idle)Mix.sad()}
+const online=foe&&done?Online.finish(c,idle?{...foe,solo:true}:foe,r.t,win):null;
 save();screen.querySelector('.raceHud').hidden=true;screen.querySelector('.lights').hidden=true;screen.querySelector('.trackTop').hidden=true;screen.querySelector('.raceZoom').hidden=true;
 let result=document.createElement('div');result.className='finish';
-result.innerHTML='<div class="box"><small>'+toupper(title)+'</small><h2 class="'+(win?'gain':'')+'">'+(foe?.solo&&done?online.record?'Yeni rekor!':'Tur tamamlandı':win?'Zafer!':done?!qualified?'Vites hedefi kaçtı':(foe?rivalName+' kazandı':'Rakip kazandı'):'Süre doldu')+'</h2>'+row('clock','Sen',done?r.t.toFixed(3)+' sn':'Bitiremedi')+row('flag',foe?rivalName:'Rakip',botTime.toFixed(foe?2:3)+' sn')+check+row('gauge','Kusursuz vites',r.perfect)+(foe?.solo?'':row('wallet','Net kazanç',money((win?prize:0)-entry)))+'<p>'+(foe?online?.record?'En iyi süren sıralamaya gönderiliyor.':'En iyi süren sıralamada kalır.':win?'Galibiyetin aracının değerine katkı sağladı.':raceRule(l))+'</p>'+(win&&!foe&&sponsorLeft()?'<button class="alt wide" id="double">Reklamla ikiye katla · +'+money(prize)+'</button>':'')+'<button class="primary wide" id="retry" '+(S.cash<entry?'disabled':'')+'>Tekrar'+(foe?' dene':(entry?' · Giriş '+money(entry):' yarış')+' · Ödül '+money(cupOffer(l)[2]))+'</button><button class="alt wide" id="return">'+(foe?'Online yarış':'Yarış menüsü')+'</button></div>';
-screen.append(result);$('return').onclick=()=>adBreak(back,'race');if(win&&$('double'))$('double').onclick=()=>{back();sponsorClip(prize,'Kupa sponsoru')};$('retry').onclick=()=>adBreak(()=>{back();if(foe){hideDialog();foe.prize=foe.solo?0:Online.prize()}startRace(c,l,foe)},'race')
+result.innerHTML='<div class="box"><small>'+toupper(title)+'</small><h2 class="'+(win?'gain':'')+'">'+(foe?.solo&&done?online.record?'Yeni rekor!':'Tur tamamlandı':win?'Zafer!':o?.offline?'Bağlantı koptu':idle&&done?'Yarış sayılmadı':o?.lost?'Sonuç geç ulaştı':done?!qualified?'Vites hedefi kaçtı':(foe?rivalName+' kazandı':'Rakip kazandı'):'Süre doldu')+'</h2>'+row('clock','Sen',done?r.t.toFixed(3)+' sn':'Bitiremedi')+row('flag',foe?rivalName:'Rakip',rivalTime)+check+row('gauge','Kusursuz vites',r.perfect)+(foe?.solo?'':row('wallet','Net kazanç',money((win?prize:0)-entry)))+'<p>'+(o?.offline?'Sonuç sunucuya ulaşmadı, bu yarış sayılmadı.':idle?'Rakibin yarışa başlayamadı. Ödül verilmedi'+(done?', süren yine de kaydedildi.':'.'):o?.lost?'Sonucun rakibine zamanında ulaşmadı, yarış ona yazıldı.':live&&win?'Canlı yarışı kazandın!'+(online?.record?' En iyi süren sıralamaya gönderiliyor.':''):foe?online?.record?'En iyi süren sıralamaya gönderiliyor.':'En iyi süren sıralamada kalır.':win?'Galibiyetin aracının değerine katkı sağladı.':raceRule(l))+'</p>'+(win&&!foe&&prize>entry&&sponsorLeft()?'<button class="alt wide" id="double">Reklamla ikiye katla · +'+money(prize-entry)+'</button>':'')+'<button class="primary wide" id="retry" '+(S.cash<entry?'disabled':'')+'>'+(live?'Yeni rakip ara':'Tekrar'+(foe?' dene':(entry?' · Giriş '+money(entry):' yarış')+' · Ödül '+money(cupOffer(l)[2])))+'</button><button class="alt wide" id="return">'+(foe?'Online yarış':'Yarış menüsü')+'</button></div>';
+screen.append(result);$('return').onclick=()=>adBreak(back,'race');if(win&&$('double'))$('double').onclick=()=>{back();sponsorClip(prize-entry,'Kupa sponsoru')};$('retry').onclick=()=>adBreak(()=>{back();if(live){hideDialog();Duel.open();return}if(foe){hideDialog();foe.prize=foe.solo?0:Online.prize()}startRace(c,l,foe)},'race')
 }
 function loop(now){
 if(!running)return;if(suspended){frame=requestAnimationFrame(loop);return}let delta=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;start+=delta;
+live?.tick(r.t,r.pos);
 const light=$('light'),hint=$('hint');
 if(start<0){let digit=Math.max(1,Math.min(3,Math.ceil(-start-launchOffset)));if(lastBeep!==digit){lastBeep=digit;Mix.beep()}r.rpm=rolling?60/limits[2]:r.gas?.66+Math.sin(now/65)*.07:.13;light.textContent=sprint&&digit===1?'●':digit;hint.textContent=sprint?jumped?'ERKEN GAZ · +0,8 sn':'Yeşili bekle':rolling?'60 km/sa · 2 iyi vites':r.gas?'Kalkışa hazır':'Kalkış için gazı basılı tut'}else{
 if(lastBeep){if(jumped)r.delay=.8;haptic('start');lastBeep=0;Mix.beep(true);if(r.gas)Mix.tyres(rolling?.3:.95);Mix.crowd()}
 if(sprint&&reaction===null&&r.gas)reaction=Math.max(0,r.t);
 for(let rem=Math.min(start,delta);rem>0&&r.pos<distance;rem-=.008)r.step(Math.min(rem,.008));
-let f=r.t/botTime;otherPos=distance*(rolling?f*(.48+.52*Math.min(1,f)):f<1?(f*f*(1.41-.41*f)):1+(f-1)*1.59);
+let f=r.t/(live?live.pace(delta):botTime);otherPos=distance*(rolling?f*(.48+.52*Math.min(1,f)):f<1?(f*f*(1.41-.41*f)):1+(f-1)*1.59);
 const green=r.gear<6&&r.rpm>=shiftZone[0]&&r.rpm<=shiftZone[1];
 const late=r.gear<6&&r.rpm>shiftZone[1];
 light.textContent=jumped&&start<.8?'CEZA':start<.65?'BAŞLA!':'';light.className=jumped&&start<.8?'loss':'gain';
@@ -8786,7 +8822,7 @@ const ladders=[
 ];
 for(const [key,name,verb,steps,base] of ladders)steps.forEach((n,k)=>missions.push([name+' '+['I','II','III','IV'][k],n+' '+verb+'.',key,n,Math.round(base*(1+1.4*k)/5000)*5000,k+1,k]));
 // Rewards help, but trade has to carry the business.
-for(const m of missions)m[4]=Math.max(10000,Math.round(m[4]*.7/2500)*2500);
+for(const m of missions)m[4]=Math.max(7500,Math.round(m[4]*.4/2500)*2500);
 const missionOpen=i=>!missions[i][6]||S.claimed.includes(i-1);
 function missionList(){
  const all=missions.map((m,i)=>({m,i,got:S.claimed.includes(i),can:ready(i),part:Math.min(1,(S.stats[m[2]]||0)/m[3])}));
@@ -9123,7 +9159,7 @@ function privacyPage(){
  '<h3>Satın alma</h3><p>Ödemeleri Apple alır. Kart bilgilerini görmeyiz. Oyun yalnızca aldığın paketin adını ve işlem numarasını kaydeder. Kalıcı paketleri Mağaza → Satın alımları geri yükle ile geri alabilirsin.</p>'+
  '<h3>Reklam</h3><p>Reklamları Google AdMob gösterir. Ödüllü videolar yalnızca sen dokununca açılır. Araç alıp satınca, yarıştan önce ve sonra, bir de yeni gün başlarken araya tam ekran reklam girebilir. Reklamsız, Kurucu veya VIP paketini alan oyuncu bu reklamları görmez. Google, reklamı sunmak ve kötüye kullanımı önlemek için IP adresinden yaklaşık konum, cihaz tanımlayıcısı, reklam etkileşimi, kilitlenme ve performans verisi işleyebilir. Kişiselleştirilmiş reklam kapalıdır ve uygulamalar arası takip izni istenmez. Oyun açılışta stüdyomuzun sitesinden küçük bir ayar dosyası indirir ve günlük hediyeler için saati bir sunucudan doğrular. Bu sırada kişisel veri gönderilmez.</p>'+
  '<h3>Online yarış ve oyuncu listesi</h3><p>Online bölüm isteğe bağlıdır ve Apple Game Center ile çalışır. Ekranı açıp giriş yaparsan en iyi yarış süren, aracının modeli, rengi ve gücü, galibiyet sayın, galerinin değeri, seviyen, araç sayın ve en değerli aracın Game Center’a gönderilir. Diğer oyuncular bunları Game Center adınla birlikte görür. İstemiyorsan online ekranını kullanmaman yeterli.</p>'+
- '<h3>Arkadaşlar ve haftanın listesi</h3><p>Bu bölüm de isteğe bağlıdır ve sen Katıl’a dokunmadan hiçbir şey gönderilmez. Katılırsan Google Firebase üzerinde anonim bir hesap açılır. Listeden seçtiğin takma ad, arkadaş kodun, seviyen, galerinin değeri, en değerli aracın, haftalık puanın, arkadaş listen ve davetlerin orada saklanır. Oyundaki paran, elmasın, toplam gelirin, sattığın araç sayısı ve oyun günün de saklanır. Bunları yalnızca biz görürüz, destek vermek ve hediye göndermek için kullanırız. Takma adın, seviyen, galerinin değeri, aracın ve puanın diğer oyunculara görünür. Ad, e-posta ve telefon istenmez. Online → Arkadaşlar → Hesabımı sil ile hepsini silebilirsin.</p>'+
+ '<h3>Arkadaşlar ve haftanın listesi</h3><p>Bu bölüm de isteğe bağlıdır ve sen Katıl’a dokunmadan hiçbir şey gönderilmez. Katılırsan Google Firebase üzerinde anonim bir hesap açılır. Listeden seçtiğin takma ad, arkadaş kodun, seviyen, galerinin değeri, en değerli aracın, haftalık puanın, arkadaş listen ve davetlerin orada saklanır. Oyundaki paran, elmasın, toplam gelirin, sattığın araç sayısı ve oyun günün de saklanır. Bunları yalnızca biz görürüz, destek vermek ve hediye göndermek için kullanırız. Takma adın, seviyen, galerinin değeri, aracın ve puanın diğer oyunculara görünür. Canlı yarışa girersen takma adın, seviyen, aracın ve yarıştaki süren eşleştiğin oyuncuya gösterilir, yarış odası kısa süre sonra silinir. Ad, e-posta ve telefon istenmez. Online → Arkadaşlar → Hesabımı sil ile hepsini silebilirsin.</p>'+
  '<h3>İletişim</h3><p>Soru, hata bildirimi ve veri talepleri için aşağıdaki Destek sayfasından bize ulaşabilirsin.</p>'+
  '<div class="cPair">'+btn('web:0','Gizlilik politikası','cGhost')+btn('web:1','Destek sayfası','cGhost')+'</div>'+
  (phone&&globalThis.dealerAdChoices?btn('adChoices','Reklam tercihleri','alt wide'):'')+btn('settings','Ayarlara dön','alt wide'),'privacyBox')
@@ -10291,7 +10327,7 @@ const productList=[
  ['Filtre kahve','bolt',50,175,26],['Oto bakım','car',225,450,7]
 ];
 const markets=()=>S.forecourt??={tariff:1,shop:0,stock:[0,0,0,0],markup:1};
-const gasProfit=()=>Math.round(([0,12500,24500,36400][S.gas||0])*[.91,1,1.06][S.forecourt?.tariff??1]/25)*25;
+const gasProfit=()=>Math.round(([0,9000,17500,26000][S.gas||0])*[.91,1,1.06][S.forecourt?.tariff??1]/25)*25;
 const openGas=()=>!!S.gas||level()>=unlockAt.gas;
 // The market opens together with the pumps.
 const openMart=()=>!!S.gas;
@@ -10511,8 +10547,8 @@ function action120(a,i,x,raw){
 <script>
 'use strict';
 // Two side businesses: the charging station lives off sunshine, the parts store makes rebuilding cheaper.
-const chargeCost=[700000,900000,1350000],chargeBase=[0,11000,23000,37000];
-const partsCost=[180000,420000,900000],partsIncomes=[0,4000,9500,19000];
+const chargeCost=[700000,900000,1350000],chargeBase=[0,8000,16500,26500];
+const partsCost=[180000,420000,900000],partsIncomes=[0,3000,7000,14000];
 const chargeSun=(w=forecast())=>({sun:1.3,cloud:1,rain:.85,snow:.75})[w.type];
 const chargeIncome=()=>Math.round((chargeBase[S.charge||0]*chargeSun()*[.92,1,1.05][S.chargeRate??1])/25)*25;
 const partsIncome=()=>partsIncomes[S.parts||0];
@@ -11119,7 +11155,7 @@ function sponsorPaid(prize){
 }
 // The dealership keeps earning while the player is away, up to eight real hours. The money is paid at once;
 // the optional clip pays the same amount again.
-const awayRate=()=>round(2500+500*level()+income()*.4);
+const awayRate=()=>round(2000+350*level()+income()*.3);
 let awayBonus=0;
 function welcomeBack(from,now=Clock.now()){
  // Without a confirmed time the absence is paid as soon as the phone is online.
@@ -11574,8 +11610,8 @@ const Online=(()=>{
   const c=current(),aim=c&&!isWreck(c)?Math.min(book().best||9e9,guess(c)):book().best||1700;
   return rows.filter(r=>!r.me).sort((a,b)=>Math.abs(a.cs-aim)-Math.abs(b.cs-aim)).slice(0,6).sort((a,b)=>a.cs-b.cs)
  }
- const prizeLeft=()=>Math.max(0,5-(book().day===S.day?book().paid||0:0));
- const prize=()=>prizeLeft()?35000:7000;
+ const prizeLeft=()=>Math.max(0,3-(book().day===S.day?book().paid||0:0));
+ const prize=()=>prizeLeft()?20000:2500;
  const line=(r,act)=>'<div class="onRow'+(r.me?' me':'')+'"><b class="onRank">'+r.rank+'</b><i style="background:'+r.paint+'"></i><span><b>'+r.name+'</b><small>'+models[r.car].name+' · '+r.hp+' HP</small></span><strong>'+secs(r.cs)+'</strong>'+(act||'')+'</div>';
  function body(){
   const b=book(),c=current(),wreck=!c||isWreck(c);
@@ -11586,7 +11622,8 @@ const Online=(()=>{
    state==='error'?'<p class="onNote">Şu an bağlanamadık. Süre turunu yine de atabilirsin, bağlantı gelince sıralamaya eklenir.</p>'+btn('onRefresh','Yeniden dene','alt wide'):
    list.length?'<div class="onList">'+list.map(r=>line(r,btn('onRace:'+rows.indexOf(r),'Yarış','primary','',wreck))).join('')+'</div>':
    '<p class="onNote">Henüz başka süre yok. İlk süreyi sen yaz, sonra gelenler seninle yarışsın.</p>';
-  return Social.tabs('online')+head+(wreck?'<p class="onNote">Seçili araç kazalı. Yarışmak için önce topla ya da başka araç seç.</p>':'')+mid+
+  const liveRow=Cloud.on()?'<section class="onRow onLive">'+icon('bolt')+'<span><b>Canlı yarış</b><small>Şu an oyunda olan bir oyuncuyla aynı anda yarış · Kazanırsan '+money(Duel.prize())+'</small></span>'+btn('duel','Rakip ara','primary','',wreck)+'</section>':'';
+  return Social.tabs('online')+head+liveRow+(wreck?'<p class="onNote">Seçili araç kazalı. Yarışmak için önce topla ya da başka araç seç.</p>':'')+mid+
    '<p class="onHint">402 m · '+(c?model(c).name:'')+' · Kazanırsan '+money(prize())+(prizeLeft()?' (bugün '+prizeLeft()+' tam ödül kaldı)':'')+'</p>'
  }
  function open(){modal('Online',body(),'onlineBox');if(state!=='ready'||Date.now()-opening>60000){opening=Date.now();state=state==='wait'?'wait':'idle';load();repaint()}}
@@ -11611,7 +11648,7 @@ const Online=(()=>{
  }
  function action(a,i){
   if(a==='online'){open();return true}
-  if(Players.action(a)||Social.action(a,i))return true;
+  if(Players.action(a)||Social.action(a,i)||Duel.action(a))return true;
   if(a==='onRefresh'){state='idle';load();repaint();return true}
   if(a==='onRace'){if(rows[i]&&!rows[i].me)race(rows[i]);return true}
   if(a==='onSolo'){race(null);return true}
@@ -11753,8 +11790,8 @@ const Social=(()=>{
  // Up to 15 more points for a sale with a good margin.
  const sold=(price,cost)=>{if(cost>0&&price>cost)week().p+=Math.min(15,Math.floor((price/cost-1)*50))};
 
- // Leagues are switched off for now. true brings back the league page, its writes and its rewards.
- const leagueOn=false;
+ // false hides the league page and stops its writes and rewards.
+ const leagueOn=true;
  // Everybody starts in the first one. At the end of a week the best of a league move up and idle players move down.
  const leagues=[['Bronz','#c98a55',100,0],['Gümüş','#a9b4c4',180,30],['Altın','#e6b02e',300,60],['Elmas','#3fb7dd',450,120],['Şampiyonlar','#a25be0',0,200]];
  const riseGift=[0,20,30,50,80],winGift=[10,15,20,30,50];
@@ -11961,6 +11998,8 @@ const Social=(()=>{
   for(const k of new Set([...(b.weeks||[]),week().k,week().k-1]))gone['weeks/'+k+'/'+me]=null;
   // Only an account that has played in a league has rows there.
   if(leagueOn||b.lg||b.lgs){gone['league/'+me]=null;for(const k of new Set([...(b.lgs||[]),week().k+'/'+mine(),(week().k-1)+'/'+(b.lg?.news?.from??mine())]))gone['leagues/'+k+'/'+me]=null}
+  // A room of a live race goes too. It is asked apart, so nothing else depends on it.
+  if(typeof Duel!=='undefined')await Duel.forget(me);
   need(await Cloud.ask('PATCH','',{b:gone}));
   need(await Cloud.ask('LEAVE'));
   // What was already given stays marked, so a new account cannot collect it again.
@@ -12100,6 +12139,220 @@ const Social=(()=>{
  setInterval(()=>{if(!document.hidden)sync(false)},61000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)sync(false,true);else Clock.when(()=>sync(true))});
  return {tabs,action,points,sold,waiting,sync,week,nameOf,order,prizes,weekPrize,joined,book,get rows(){return rows},get leagueRows(){return lrows},leagueName,news,get friends(){return friends},get asks(){return asks},get busy(){return busy},get note(){return note}}
+})();
+
+</script>
+<script>
+'use strict';
+// Live races. Two players who are in the game at the same moment meet in a small room on the club's server
+// and run the 402 m together. Each phone times its own lane; the other car is drawn from the distance its
+// owner sends a few times a second. There are no stand-in opponents: without a second player there is no race.
+// A room is duels/{host}: h the host's card, g the guest's, hp/gp progress, hr/gr results,
+// hx/gx "the other one did not finish". The server lets every part be written by its owner only.
+const Duel=(()=>{
+ const HOLD=45000,FRESH=14000,BEAT=4000,OLD=150000,PACE=350,LENGTH=402;
+ const empty={h:null,g:null,hp:null,gp:null,hr:null,gr:null,hx:null,gx:null};
+ let st='idle',room='',host=false,rival=null,since=0,joinedAt=0,beat=0,looked=0,ticker=0,busy=false,note='',live=null,epoch=0,lastDone=-1e9,leftover=false;
+ const uid=()=>Social.book().uid;
+ const tick=()=>performance.now();
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const ready=()=>Cloud.on()&&Social.joined()&&Clock.sure();
+ const prize=()=>Math.round(Online.prize()*1.5);
+ const card=c=>({c:Online.pack(c),n:Social.book().n,lv:Math.min(100,level())});
+ function accept(o){
+  const k=Online.unpack(Number.isSafeInteger(o?.c)&&o.c>=0?o.c:-1);
+  return Number.isInteger(o?.n)&&models[k.car]?{name:Social.nameOf(o.n),lv:Math.max(1,Math.min(100,o.lv|0)),...k}:null
+ }
+ const path=(k='')=>'duels/'+room+(k?'/'+k:'');
+ // The time a car needs for the whole distance if it is m metres along after t seconds, on the curve the race draws.
+ function fit(t,m){
+  const x=m/LENGTH;if(!(x>0))return 60;if(x>=1)return Math.max(4,t);
+  let a=0,b=1;for(let i=0;i<30;i++){const f=(a+b)/2;if(f*f*(1.41-.41*f)<x)a=f;else b=f}
+  return Math.max(4,Math.min(60,t/((a+b)/2)))
+ }
+ // Before the first news arrives the other car is expected to run like a well driven car of its power.
+ function expect(r){
+  const c=makeCar(r.car,1000,95,100,0),stock=power(c);
+  return Math.max(7,Math.min(30,matchTime(c,0)*Math.cbrt(stock/Math.max(40,r.hp||stock))))
+ }
+
+ // ---- finding each other
+ async function seek(e){
+  const me=uid(),now=Clock.now(),rested=tick()-lastDone>8000;
+  // The room of the last race stays for a few seconds: the other player may still be reading the result there.
+  if(leftover&&rested){leftover=false;if(!host)Cloud.ask('PATCH','duels/'+me,{b:empty})}
+  if(host){
+   const r=await Cloud.ask('GET','duels/'+me);if(e!==epoch||!r.ok)return;
+   const d=r.data,g=accept(d?.g);
+   if(!d?.h){host=false;return}
+   if(d.g&&!g){Cloud.ask('PUT','duels/'+me+'/g',{b:null});return}
+   if(g&&typeof d.g.u==='string'){
+    rival=g;const s=await Cloud.ask('PUT','duels/'+me+'/h/go',{b:Cloud.now});if(e!==epoch)return;
+    if(s.ok){st='go';setTimeout(()=>begin(e),3000)}
+    return
+   }
+   if(tick()-beat>BEAT){beat=tick();Cloud.ask('PUT','duels/'+me+'/h/t',{b:Cloud.now})}
+   if(tick()-looked<3000)return
+  }
+  looked=tick();
+  const r=await Cloud.ask('GET','duels',{q:{orderBy:'"h/t"',limitToLast:'12'}});if(e!==epoch)return;
+  if(!r.ok){note=r.offline?'Şu an bağlanamadık. İnternetini kontrol et.':'';return}
+  note='';
+  const rows=Object.entries(r.data&&typeof r.data==='object'?r.data:{}).filter(([id,d])=>id!==me&&d?.h&&Number.isFinite(d.h.t));
+  // Rooms that nobody closed are swept away by whoever passes.
+  for(const [id] of rows.filter(([,d])=>now-d.h.t>OLD).slice(0,2))Cloud.ask('PATCH','duels/'+id,{b:empty});
+  // Two players who opened a room at the same moment: the one with the later name walks over.
+  const open=rows.filter(([id,d])=>!d.g&&!d.h.go&&Math.abs(now-d.h.t)<FRESH&&accept(d.h)&&(!host||id<me)).sort((a,b)=>a[1].h.t-b[1].h.t);
+  for(const [id,d] of open){
+   const j=await Cloud.ask('PUT','duels/'+id+'/g',{b:{u:me,...card(current()),t:Cloud.now}});
+   if(e!==epoch){if(j.ok)Cloud.ask('PUT','duels/'+id+'/g',{b:null});return}
+   if(j.ok){if(host)Cloud.ask('PATCH','duels/'+me,{b:empty});host=false;room=id;rival=accept(d.h);st='ready';joinedAt=tick();return}
+  }
+  if(!host&&rested){
+   const s=await Cloud.ask('PATCH','duels/'+me,{b:{...empty,h:{...card(current()),t:Cloud.now}}});
+   if(e!==epoch){if(s.ok)Cloud.ask('PATCH','duels/'+me,{b:empty});return}
+   if(s.ok){host=true;room=me;beat=tick();leftover=false}else if(s.offline)note='Şu an bağlanamadık. İnternetini kontrol et.'
+  }
+ }
+ // The guest waits for the host's start sign.
+ async function wait(e){
+  const r=await Cloud.ask('GET',path());if(e!==epoch||!r.ok)return;
+  const d=r.data;
+  if(!d?.h||d.g?.u!==uid()){st='seek';room='';rival=null;return}
+  if(d.h.go){st='go';setTimeout(()=>begin(e),2600);return}
+  if(tick()-joinedAt>10000){Cloud.ask('PUT',path('g'),{b:null});st='seek';room='';rival=null}
+ }
+ async function step(){
+  if(st!=='seek'&&st!=='ready'&&st!=='go')return;
+  if(dialog!=='duelBox'||document.hidden){leave();return}
+  if(busy||st==='go'){repaint();return}
+  busy=true;const e=epoch;
+  try{if(st==='seek')await seek(e);else await wait(e)}catch{}
+  busy=false;if(e!==epoch)return;
+  if(st==='seek'&&tick()-since>HOLD){leave('none');return}
+  repaint()
+ }
+ // Leaves the search or a room that has not started yet.
+ function leave(next='idle'){
+  const was=st,me=uid();epoch++;clearInterval(ticker);ticker=0;busy=false;
+  if(was==='go'||was==='race'){if(live)live.quit();else if(room)Cloud.ask('PUT',path(host?'hr':'gr'),{b:0});if(host)leftover=true;lastDone=tick()}
+  else if(host&&me)Cloud.ask('PATCH','duels/'+me,{b:empty});
+  else if(room&&was==='ready')Cloud.ask('PUT',path('g'),{b:null});
+  st=next;host=false;room='';rival=null;live=null;repaint()
+ }
+ function open(){
+  if(st==='race'||st==='go')return;
+  const c=current();
+  if(st==='seek'||st==='ready')leave();
+  note='';
+  if(ready()&&c&&!isWreck(c)&&!Number.isInteger(S.guide)){
+   epoch++;st='seek';since=tick();host=false;room='';rival=null;looked=0;
+   ticker=setInterval(step,500);show();step();return
+  }
+  st='idle';show()
+ }
+ function begin(e){
+  if(e!==epoch||st!=='go')return;
+  const c=current();clearInterval(ticker);ticker=0;
+  if(!c||isWreck(c)||dialog!=='duelBox'||document.hidden){leave();return}
+  hideDialog();go('race');
+  const l=live=lane(),foe={live:l,name:rival.name,cs:Math.round(l.T*100),car:rival.car,paint:rival.paint,prize:prize()};
+  st='race';startRace(c,0,foe);
+  if($('track').hidden)leave()
+ }
+ // Called by the race when it has shown its result.
+ function done(){if(host)leftover=true;lastDone=tick();epoch++;st='idle';host=false;room='';rival=null;live=null}
+
+ // ---- one race: what is sent, what is heard and who won
+ function lane(){
+  const mine=host?'h':'g',theirs=host?'g':'h',first=expect(rival),where=path(),leads=host;
+  const at=k=>where+'/'+k;
+  return {T:first,goal:first,heard:tick(),seen:-1,moved:false,fin:null,lost:false,put:0,got:0,putting:false,getting:false,over:false,leads,
+   // Seconds the other car needs for the whole distance, as far as it is known. It moves gently to each new estimate.
+   pace(dt){this.T+=(this.goal-this.T)*(1-Math.exp(-Math.max(0,dt)*5));return this.T},
+   read(d){
+    if(!d||typeof d!=='object')return;
+    const p=d[theirs+'p']?.p,r=d[theirs+'r'];
+    if(Number.isInteger(p)&&p>this.seen){
+     this.seen=p;this.heard=tick();const t=Math.floor(p/10000)/100,m=p%10000/10;
+     if(m>0)this.moved=true;if(t>.15&&this.fin===null)this.goal=fit(t,m)
+    }
+    if(Number.isInteger(r)&&r>=0&&this.fin===null){this.fin=r;this.heard=tick();if(r>0){this.moved=true;this.goal=r/100}}
+    if(d[theirs+'x']===true)this.lost=true
+   },
+   // Runs with every frame of the race, the network only a few times a second.
+   tick(t,pos){
+    if(this.over)return;const now=tick();
+    if(t>0&&!this.putting&&now-this.put>PACE){
+     this.put=now;this.putting=true;
+     Cloud.ask('PUT',at(mine+'p'),{b:{p:Math.round(Math.min(45,t)*100)*10000+Math.round(Math.max(0,Math.min(LENGTH,pos))*10),t:Cloud.now}}).then(()=>{this.putting=false})
+    }
+    if(!this.getting&&now-this.got>PACE){this.got=now;this.getting=true;Cloud.ask('GET',where).then(r=>{this.getting=false;if(r.ok)this.read(r.data)})}
+   },
+   // My time in hundredths, 0 when I did not finish. Answers with what the other side did.
+   async settle(cs){
+    this.over=true;
+    const hear=async()=>{const r=await Cloud.ask('GET',where);if(r.ok)this.read(r.data);return r};
+    const w=await Cloud.ask('PUT',at(mine+'r'),{b:cs});
+    if(!w.ok){
+     if(w.offline)return {offline:true};
+     // Refused: the other side has already reported me as gone.
+     await hear();return {lost:true}
+    }
+    // While news keeps coming the other car is still on its way. After seven silent seconds it counts as gone;
+    // the server agrees only if it has heard nothing either, and then takes no late result from that lane.
+    const until=tick()+50000;let silent=0;
+    for(;;){
+     if(this.fin!==null)return {cs:this.fin,empty:!this.moved};
+     if(this.lost)return {lost:true};
+     if(tick()-this.heard>7000){
+      const x=await Cloud.ask('PUT',at(mine+'x'),{b:true});
+      if(x.ok)return {left:true,empty:!this.moved};
+      silent=x.offline?silent+1:0
+     }
+     const r=await hear();silent=r.offline?silent+1:silent;
+     if(this.fin!==null||this.lost)continue;
+     if(silent>8||tick()>until)return {offline:true};
+     await sleep(400)
+    }
+   },
+   quit(){if(this.over)return;this.over=true;Cloud.ask('PUT',at(mine+'r'),{b:0})}
+  }
+ }
+
+ // ---- screen
+ const spin='<div class="duWait"><i></i><i></i><i></i></div>';
+ const face=r=>'<div class="onRow"><i style="background:'+r.paint+'"></i><span><b>'+r.name+'</b><small>Seviye '+r.lv+' · '+models[r.car].name+' · '+r.hp+' HP</small></span></div>';
+ function body(){
+  const c=current(),back=btn('online','Geri','alt wide');
+  if(!Cloud.on())return '<p class="onNote">Canlı yarış için oyunun App Store sürümü gerekir.</p>'+back;
+  if(!Social.joined())return '<p class="onNote">Canlı yarışta rakibin seni takma adınla görür. Önce çevrimiçi kulübe katıl, sonra buraya dön.</p>'+btn('friends','Kulübe katıl','primary wide')+back;
+  if(!Clock.sure())return '<p class="onNote">Canlı yarış için internet bağlantısı gerekir. Bağlanıp yeniden dene.</p>'+btn('duel','Yeniden dene','primary wide')+back;
+  if(!c||isWreck(c))return '<p class="onNote">Seçili araç kazalı. Yarışmak için önce topla ya da başka araç seç.</p>'+back;
+  if(Number.isInteger(S.guide))return '<p class="onNote">Canlı yarış, başlangıç turu bitince açılır.</p>'+back;
+  if(st==='seek')return spin+'<h3 class="duTitle">Rakip aranıyor…</h3><p class="onNote duMid">'+(note||'<span id="duLeft">'+left()+'</span> sn · O an oyunda olan biri “Rakip ara”ya basınca hemen eşleşirsiniz.')+'</p>'+
+   '<p class="onHint duMid">402 m · '+model(c).name+' · Kazanırsan '+money(prize())+'</p>'+btn('duelStop','Vazgeç','alt wide');
+  if((st==='ready'||st==='go')&&rival)return '<h3 class="duTitle">Rakip bulundu!</h3><div class="onList">'+face(rival)+'</div><p class="onNote duMid">'+(st==='go'?'Yarış başlıyor…':'Rakibin hazırlanıyor…')+'</p>';
+  if(st==='none')return '<h3 class="duTitle">Şu an bekleyen oyuncu yok</h3><p class="onNote duMid">Canlı yarış için aynı anda bir oyuncunun daha araması gerekir. Biraz sonra yeniden dene ya da oyuncuların rekorlarıyla yarış.</p>'+btn('duel','Yeniden ara','primary wide')+btn('online','Rekorlarla yarış','alt wide');
+  return '<p class="onNote">İki oyuncu aynı anda 402 metreyi koşar, rakibinin aracını pistte canlı görürsün. Kazanan '+money(prize())+' alır.</p>'+btn('duel','Rakip ara','primary wide')+back
+ }
+ // The window is drawn again only when it has something new to say; the seconds change in place.
+ let drawn='';
+ const left=()=>Math.max(0,Math.ceil((HOLD-(tick()-since))/1000)),mark=()=>[st,note,rival?.name].join('|');
+ const show=()=>{drawn=mark();modal('Canlı yarış',body(),'duelBox')};
+ function repaint(){
+  if(dialog!=='duelBox')return;
+  if(mark()!==drawn){show();return}
+  const e=$('duLeft');if(e)e.textContent=left()
+ }
+ function action(a){
+  if(a==='duel'){open();return true}
+  if(a==='duelStop'){leave();Online.open();return true}
+  return false
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(st==='seek'||st==='ready'))leave()});
+ const forget=me=>Cloud.ask('PATCH','duels/'+me,{b:empty});
+ return {open,action,prize,done,forget,fit,accept,step,leave,get state(){return st},get room(){return room},get host(){return host},get rival(){return rival},get live(){return live},get note(){return note}}
 })();
 
 </script>
@@ -12414,7 +12667,7 @@ if(page==='race'){
  const cards=(league<4?[0,1,2,3]:[league]).map(i=>{
   const [name,entry,prize,time]=cupOffer(i);
   const open=cupOpen(i,c);
-  return btn('league:'+i,'<h4>'+(open?'':icon('lock'))+name+'</h4><p>'+(open?(wonToday(i)?'Tekrar · ':'')+time.toFixed(2)+' sn · '+(entry?'Giriş '+money(entry):'Ücretsiz'):'En az '+cupNeed[i]+' HP/ton')+'</p><b>'+money(prize)+'</b>','cup '+(league===i?'chosen':''),'',!open)
+  return btn('league:'+i,'<h4>'+(open?'':icon('lock'))+name+'</h4><p>'+(open?(wonToday(i)?extrasLeft()?'Tekrar · ':'Ödül yarın · ':'')+time.toFixed(2)+' sn · '+(entry?'Giriş '+money(entry):'Ücretsiz'):'En az '+cupNeed[i]+' HP/ton')+'</p><b>'+money(prize)+'</b>','cup '+(league===i?'chosen':''),'',!open)
  }).join('');
  content='FIT'+deckPage('Yarış',modes,'<div class="fitBody">'+deckCar(c)+'<section class="fitMain raceDeck">'+(broken?'<p class="fitNote">Kazalı araç yarışamaz. Önce Servis ekranında topla.</p>'+btn('service',icon('wrench')+'Servise git','primary wide'):
  trackInfo(c)+(league<4?'':'<p class="raceNote">'+raceRule(league)+'</p>')+'<div class="cups'+(league<4?'':' one')+'">'+cards+'</div>'+
@@ -12488,7 +12741,7 @@ case 'care':if(service(c,i===0)){toast(i===0?'Onarım tamamlandı.':'Araç terte
 
 case 'invest':{if(!shops[i])break;if(shopLocked(i)){toast(shops[i][0]+' için '+shopLevel(i)+'. seviyeye ulaş.');break}if(i===0){parkingDialog();break}const sh=shops[i],l=S.shop[i];if(S.cash<sh[3][l]){lack(sh[3][l]-S.cash);break}confirmBox(sh[0],sh[2]+' · '+sh[4][l+1],'Yatırım yap · '+money(sh[3][l]),()=>{if(invest(i)){render();toast('İşletme geliştirildi. Günlük gelir '+money(income()))}});break}
 case 'league':if(leagues[i]&&cupOpen(i)){league=i;render()}break;
-case 'start':if(isWreck(c))break;if(S.cash<leagues[league][1])lack(leagues[league][1]-S.cash);else confirmBox(leagues[league][0],'<b>'+raceRule(league)+'</b> GAZ düğmesini basılı tut. İbre yeşile gelince gazı bırakmadan VİTES + düğmesine dokun.'+(matchMedia('(pointer:fine)').matches?'<br>W · Gaz &nbsp; G · Gaz sabitle &nbsp; Boşluk · Vites':'')+'<br><br>Giriş · '+money(leagues[league][1])+' &nbsp; Ödül · '+money(cupOffer(league)[2])+(wonToday(league)?'<br>Bugün bu kupayı kazandın. Tekrarda net ödül yarıya iner.':''),'Piste çık',()=>adBreak(()=>startRace(c,league),'race'));break;
+case 'start':if(isWreck(c))break;if(S.cash<leagues[league][1])lack(leagues[league][1]-S.cash);else confirmBox(leagues[league][0],'<b>'+raceRule(league)+'</b> GAZ düğmesini basılı tut. İbre yeşile gelince gazı bırakmadan VİTES + düğmesine dokun.'+(matchMedia('(pointer:fine)').matches?'<br>W · Gaz &nbsp; G · Gaz sabitle &nbsp; Boşluk · Vites':'')+'<br><br>Giriş · '+money(leagues[league][1])+' &nbsp; Ödül · '+money(cupOffer(league)[2])+(wonToday(league)?'<br>'+(extrasLeft()?'Bugün bu kupayı kazandın. Tekrarda kazancın dörtte biri verilir. Bugün '+extrasLeft()+' ödüllü tekrar kaldı.':'Bugünkü ödüller bitti. Kazanırsan yalnızca giriş ücretin geri gelir. Ödüller yeni günde yenilenir.'):''),'Piste çık',()=>adBreak(()=>startRace(c,league),'race'));break;
 }}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(b&&!b.disabled&&$('track').hidden)onAction(b.dataset.act);else if(e.target===$('dialog'))hideDialog()});
 document.addEventListener('keydown',e=>{if(e.target?.id==='clubCode'){if(e.key==='Enter'){e.preventDefault();const b=e.target.closest('.soCode')?.querySelector('button');if(b&&!b.disabled)onAction(b.dataset.act)}return}if(styling&&!dialog){if(e.key==='Escape')onAction('decorDone');return}if(flooring){if(e.key==='Escape')onAction('quitFloor');return}if(dialog==='brandBox'){if(e.key==='Enter')onAction('saveName');else if(e.key==='Escape')hideDialog();return}if(placing&&e.key==='Escape'){onAction('cancelMove');return}if(!$('track').hidden||e.repeat||priceKey(e))return;if(dialog==='paintCatalog'&&['Escape','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();onAction(e.key==='Escape'?'close':e.key==='ArrowLeft'?'sampleModel:-1':'sampleModel:1');return}if(page==='home'&&inLot&&!dialog){if(e.key==='+'||e.key==='=')Town.zoom(1.22);if(e.key==='-')Town.zoom(1/1.22);if(e.key==='0')Town.reset();if(e.code==='KeyY')onAction('park:'+S.sel)}else if((page==='home'&&!dialog)||$('inspect3D')||$('bay3D')){if(e.key==='+'||e.key==='=')Studio.magnify(1.22);if(e.key==='-')Studio.magnify(1/1.22);if(e.key==='0')Studio.reset();if(e.code==='KeyY')Studio.toggleSide()}if(e.key==='Escape')dialog?hideDialog():go('home');if(page==='home'&&!dialog&&current()){if(e.key==='ArrowRight')onAction('next');if(e.key==='ArrowLeft')onAction('prev')}});
